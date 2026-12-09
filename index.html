@@ -1215,7 +1215,7 @@ function startAttempt(offset = 0) {
   player.vy = 0; player.rot = 0; player.grounded = true;
   holdJump = 0; offLedgeAt = -9; landAt = -9;
   shieldReady = skinEffect('shield');
-  invulnUntil = 0;
+  invulnUntil = 0; mediaAdvances = 0; mediaStall = 0;
   particles = []; floats = []; rings = []; pulse = 0; window.cosmiiFx?.reset(); window.cosmiiImpact?.reset(); goalRun = null; clearToken++;
   // Count on a separate clock: the stage and player stay at the starting line.
   window.cosmiiWorld?.closeGate?.(offset === 0 && !DEMO);
@@ -1663,7 +1663,30 @@ function obstacleRects(ob) {
 
 // ============ 更新 ============
 let prevT = performance.now();
-let lastMediaPos = -99, mediaStall = 0;
+let lastMediaPos = -99, mediaStall = 0, mediaAdvances = 0;
+// The run follows the music's clock. Called once per frame with the music's
+// position (the frame loop), it keeps that from ever leaving the run stuck:
+//  - In the last 4 s, if the music ends or stalls (an iOS player can finish a
+//    little early), the run carries on, on the frame clock, to the goal.
+//  - Mid-song, if the music stopped by itself (iOS audio interruption: a call,
+//    Siri, an alarm, another app's sound) while the app stays on screen, the
+//    run pauses instead of hanging; "つづける" restarts the music from here.
+//    Only once the music has really been playing in this attempt, so a slow
+//    start (still loading) is not taken for an interruption.
+// Returns the position to use, or null after pausing.
+function guardMusicClock(pos, dt) {
+  if (pos > lastMediaPos + 1e-4 || pos < lastMediaPos - 1) { lastMediaPos = pos; mediaStall = 0; mediaAdvances++; } else mediaStall += dt;
+  const el = typeof musicEl !== 'undefined' ? musicEl : null;
+  if (songPos > duration - 4) {
+    if (mediaStall > 0.2 || window.musicEnded?.()) return Math.max(pos, songPos + dt);
+    return pos;
+  }
+  if (mediaAdvances > 10 && !document.hidden && el && !el.ended && ((el.paused && mediaStall > 0.4) || mediaStall > 2.5)) {
+    mediaStall = 0; mediaAdvances = 0;
+    if (window.gameSafety) { window.gameSafety.pause(); return null; }
+  }
+  return pos;
+}
 function update(dt, frameSongPos = null) {
   if (state !== 'play' && state !== 'dead') return;
   if (state === 'play' && countdown) return;
@@ -1673,8 +1696,8 @@ function update(dt, frameSongPos = null) {
     // Never stop short of the goal: if the music ends or stalls in the last
     // seconds, keep the run going on the frame clock until the goal.
     if (frameSongPos === null) {
-      if (pos > lastMediaPos + 1e-4 || pos < lastMediaPos - 1) { lastMediaPos = pos; mediaStall = 0; } else mediaStall += dt;
-      if (songPos > duration - 4 && (mediaStall > 0.2 || window.musicEnded?.())) pos = Math.max(pos, songPos + dt);
+      pos = guardMusicClock(pos, dt);
+      if (pos === null) return;   // paused: the music was interrupted
     }
     songPos = pos;
     while (beatIdx < beats.length && beats[beatIdx].t <= songPos) {
@@ -2320,7 +2343,10 @@ function loop(t) {
           if(typeof sfxGo==='function')sfxGo();
           window.cosmiiWorld?.openGate?.();shake=Math.max(shake,5);
         }
-      }else target=musicPosition();
+      }else{
+        target=guardMusicClock(musicPosition(),dt);
+        if(target===null)target=songPos;   // paused on a music interruption
+      }
       const elapsed=Math.max(0,target-songPos);
       // Advance physics and scrolling together, including ordinary dropped frames.
       const steps=Math.max(1,Math.min(60,Math.ceil(elapsed/0.02)));

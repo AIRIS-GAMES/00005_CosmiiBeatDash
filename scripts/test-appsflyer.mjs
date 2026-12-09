@@ -19,7 +19,9 @@ client.event('run_start','normal_s01','first_red');
 await Promise.all([client.init(),client.init()]);
 assert.equal(calls.filter(c=>c[0]==='init').length,1);
 assert.equal(calls.filter(c=>c[0]==='start').length,0,'wait until SDK session-ready');
-assert.deepEqual(calls.slice(0,4),[['init',config],['idfa',{disable:true}],['share',{partners:['all']}],['debug',{enabled:false}]],'no ATT answer: no IDFA, no partner sharing');
+assert.deepEqual(calls.slice(0,3),[['init',config],['idfa',{disable:true}],['debug',{enabled:false}]],'no ATT answer: no IDFA');
+// Opted-out events must still reach partners (Meta AEM needs them): never filter partner sharing.
+assert.equal(calls.filter(c=>c[0]==='share').length,0,'no partner sharing filter');
 await ready();
 assert.equal(client.status(),'started');
 assert.equal(calls.filter(c=>c[0]==='event').length,1);
@@ -40,13 +42,14 @@ const bounded=[];let release;
 const buffered=createAppsFlyerClient({sdk:{...sdk,registerSessionReadyListener:async cb=>release=cb,logEvent:async v=>bounded.push(v)},enabled:true,config});
 for(let i=0;i<100;i++)buffered.event('run_start');
 await buffered.init();await release();assert.equal(bounded.length,50);
-// ATT authorized: IDFA collected, partner sharing left to the dashboard settings.
+// ATT authorized: IDFA collected; partner sharing is never filtered in code.
 const allowedCalls=[];
 await createAppsFlyerClient({sdk:{...sdk,init:async v=>allowedCalls.push(['init',v]),setDisableAdvertisingIdentifiers:async v=>allowedCalls.push(['idfa',v]),setSharingFilterForPartners:async v=>allowedCalls.push(['share',v])},enabled:true,config,tracking:async()=>'authorized'}).init();
 assert.deepEqual(allowedCalls,[['init',config],['idfa',{disable:false}]]);
 for(const answer of ['denied','restricted','notDetermined']){
-  const c=[];await createAppsFlyerClient({sdk:{...sdk,setDisableAdvertisingIdentifiers:async v=>c.push(v)},enabled:true,config,tracking:async()=>answer}).init();
+  const c=[],shared=[];await createAppsFlyerClient({sdk:{...sdk,setDisableAdvertisingIdentifiers:async v=>c.push(v),setSharingFilterForPartners:async v=>shared.push(v)},enabled:true,config,tracking:async()=>answer}).init();
   assert.deepEqual(c,[{disable:true}],answer);
+  assert.deepEqual(shared,[],answer+': opted-out events are still shared');
 }
 const brokenPrompt=createAppsFlyerClient({sdk:{...sdk,isSessionReady:async()=>true},enabled:true,config,tracking:async()=>{throw Error('plugin missing');}});
 await brokenPrompt.init();assert.equal(brokenPrompt.status(),'started','prompt failure must not stop measurement');
@@ -59,4 +62,4 @@ assert.deepEqual(early,['start','cosmii_run_start']);
 const sandbox={console,URLSearchParams,location:{search:''},navigator:{webdriver:false}};
 sandbox.window=sandbox;vm.runInNewContext(fs.readFileSync(new URL('../cosmii-appsflyer.js',import.meta.url),'utf8'),sandbox);
 assert.equal(sandbox.cosmiiAppsFlyer.status(),'disabled');
-console.log('PASS: AppsFlyer init-once, ATT-gated IDFA and partner sharing, already-ready session, session-ready start, resume, bounded queue, allowlisted events, failure isolation and browser exclusion.');
+console.log('PASS: AppsFlyer init-once, ATT-gated IDFA, unfiltered partner sharing, already-ready session, session-ready start, resume, bounded queue, allowlisted events, failure isolation and browser exclusion.');

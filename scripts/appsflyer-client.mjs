@@ -1,8 +1,12 @@
 // Keep native SDK failures outside gameplay. No email, names or URLs are sent.
 const EVENTS = new Set(['run_start','run_complete','run_fail','run_exit','tutorial_start','tutorial_complete','character_unlock','capsule_pull']);
 // `tracking` asks the App Tracking Transparency question and resolves to its
-// status; the IDFA is only read, and partners only see user-level data, when it
-// is 'authorized'. A missing or failing prompt counts as not authorized.
+// status; the IDFA is only read when it is 'authorized'. A missing or failing
+// prompt counts as not authorized.
+// Events of users who did NOT allow tracking still go to AppsFlyer and its
+// partners (without an IDFA): Meta's Aggregated Event Measurement needs these
+// opted-out events, and filtering them out (setSharingFilterForPartners) made
+// the app ineligible for AEM ("opt-out data missing", #3955014).
 export function createAppsFlyerClient({sdk, enabled, config, tracking = async () => 'denied', warn = () => {}}) {
   let state = enabled ? 'idle' : 'disabled', initialization, starting = false;
   const queue = [];
@@ -27,7 +31,6 @@ export function createAppsFlyerClient({sdk, enabled, config, tracking = async ()
       try { allowed = (await tracking()) === 'authorized'; } catch { warn('Tracking permission unavailable'); }
       await sdk.init({appId:config.appId, devKey:config.devKey});
       await sdk.setDisableAdvertisingIdentifiers({disable:!allowed});
-      if (!allowed) await sdk.setSharingFilterForPartners({partners:['all']});
       await sdk.enableDebug({enabled:false});
       state = 'waiting';
       await sdk.registerSessionReadyListener(startSession);
