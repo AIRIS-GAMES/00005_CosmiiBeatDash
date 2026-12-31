@@ -1,19 +1,19 @@
-const CACHE = 'rdash-v162-1.07b22-start-gate';
+const CACHE = 'rdash-v188-group-ai';
 const WORLD_ART = {
   dash: ['jelly.png'],
   rescue: ['pop-background.jpg', 'sunset-background.jpg', 'home-ring.png', 'cloud-floor.png', 'spikeball.png', 'crate.png', 'cake.png', 'star.png'],
   cannon: ['background.jpg', 'barrel.png', 'star.png', 'blue.png'],
   roll: ['background.jpg', 'meteor.png', 'rock.png'],
   sudoku: ['background.jpg', 'green.png'],
-  catch: ['background.jpg', 'basket.png', 'leek.png'],
-  mogu: ['background.jpg', 'green.png'],
+  catch: ['background.jpg', 'basket.png'],
+  mogu: ['background.jpg', 'mogu.png', 'star.png'],
   match: ['background.jpg', 'bomb.png', 'red.png', 'blue.png', 'pink.png', 'green.png', 'purple.png'],
   arcade: ['background.jpg', 'green.png', 'purple.png'],
 };
 const ASSETS = [
   'cosmii-appsflyer.js',
-  'cosmii-wardrobe-anchors.js', 'cosmii-wardrobe.js', 'cosmii-capsule.js', 'cosmii-capsule.css',
-  ...['machine','machine-handle','capsule-n','capsule-r','capsule-sr','capsule-open-n','capsule-open-r','capsule-open-sr']
+  'cosmii-wardrobe-anchors.js', 'cosmii-wardrobe.js', 'cosmii-capsule.js', 'cosmii-capsule.css', 'cosmii-talk.js', 'cosmii-talk.css',
+  ...['machine','machine-handle','capsule-n','capsule-r','capsule-sr','capsule-ur','capsule-open-n','capsule-open-r','capsule-open-sr','capsule-open-ur']
     .map(id => 'Asset/world/capsule/' + id + '.png'),
   ...['phones','cap','glasses','star','bow','shades','crown','halo']
     .flatMap(id => ['front','side'].map(side => `Asset/world/capsule/items/${id}-${side}.png`)),
@@ -35,6 +35,7 @@ const ASSETS = [
   'cosmii-character-motion.js',
   'cosmii-rides.js','cosmii-rides.css',
   'cosmii-mobile-dialogs.css',
+  ...['gold','night','rainbow'].flatMap(id=>['cast-neon/'+id,'cast-neon/'+id+'-hands','run/'+id,'rides/skate-'+id,'rides/bike-'+id].map(f=>'Asset/world/'+f+'.png')),
   ...['skate','bike'].flatMap(type=>['red','blue','pink','green','purple'].map(name=>'Asset/world/rides/'+type+'-'+name+'.png')),
   ...['red','blue','pink','green','purple'].map(name=>'Asset/world/run/'+name+'.png'),
   ...['red','blue','pink','green','purple'].map(name=>'Asset/world/roll/'+name+'.png'),
@@ -46,7 +47,7 @@ const ASSETS = [
   'Asset/audio/tracks.js',
   'Asset/audio/rhythm-beats.js',
   ...['stage01.mp3','stage2.mp3','stage03.mp3','bgm1.mp3','bgm2.mp3','bgm3.mp3','bgm4.mp3','death.wav','clear.wav','coin.wav','orb.wav','fever.wav','perfect.wav','great.wav','good.wav','miss.wav','count.wav','go.wav'].map(file=>'Asset/audio/'+file),
-  ...['rescue','rescue-normal','cannon','roll','sudoku','catch','mogu','match'].map(id=>'Asset/audio/world-'+id+'.mp3'),
+  ...['rescue','rescue-normal','cannon','roll','sudoku','sudoku-long','catch','mogu','match'].map(id=>'Asset/audio/world-'+id+'.mp3'),
   'ui.css',
   'cosmii-world.js',
   ...['dash','rescue','cannon','roll','sudoku','catch','mogu','match','arcade','finale']

@@ -72,8 +72,11 @@
 
   // ---------- 2. the game card: once on a world clear, or from the result button ----------
   function gameCard(i, g, where) {
-    const world = worldOf(i), stages = stagesOf(world), first = stages[0], last = stages[stages.length - 1];
-    const range = first === last ? `ステージ${first + 1}` : `ステージ${first + 1}〜${last + 1}`;
+    const world = worldOf(i), stages = stagesOf(world), first = stages[0];
+    // The world comes back in later acts: name each run of stages (6・24〜25・42).
+    const runs = [];
+    for (const s of stages) { const r = runs[runs.length - 1]; if (r && r[1] === s - 1) r[1] = s; else runs.push([s, s]); }
+    const range = 'ステージ' + runs.map(([a, b]) => a === b ? a + 1 : `${a + 1}〜${b + 1}`).join('・');
     const name = STAGES[first].title || STAGES[first].name;
     const d = openDialog('src-game', `<div class="src-card" role="dialog" aria-modal="true" aria-labelledby="src-title">
       <div class="src-art"><span class="tag"></span><img class="icon" alt=""><img class="cosmii" alt=""></div>

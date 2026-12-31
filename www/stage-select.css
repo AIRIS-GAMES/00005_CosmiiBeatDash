@@ -35,3 +35,22 @@
   background:#ffd94a; color:#3a2400; font:900 16px "M PLUS 1p", sans-serif; box-shadow:0 3px 0 #a0641a; z-index:2; }
 .wm-listen.on { background:#ff6fb5; color:#fff; box-shadow:0 3px 0 #9a1f62, 0 0 14px #ff6fb5aa; animation:wmbeat .6s ease-in-out infinite; }
 @keyframes wmbeat { 50% { transform:scale(1.12); } }
+
+/* Jump to a block of ten stages. */
+#stagejump { display:flex; gap:6px; justify-content:center; }
+#stagejump button { width:auto; min-width:58px; height:30px; padding:0 12px; border-radius:999px; border:2px solid #ffffff38; background:#120d33d0; color:#dfe4ff;
+  font:italic 900 12px/1 'Exo 2','M PLUS 1p',sans-serif; box-shadow:none; }
+#stagejump button.lock { color:#8a8fb0; }
+#stagejump button.on { background:#5fe8ff; border-color:#5fe8ff; color:#1b1236; }
+
+/* NORMAL / HARD (ui.js speedBar) */
+.speed-modes { display:flex; gap:3px; padding:3px; border-radius:999px; background:#0c0922e0; border:2px solid #ffffff30; }
+.speed-modes[hidden] { display:none; }
+.speed-modes button, #stagejump .speed-modes button { width:auto; min-width:62px; height:30px; padding:0 12px; border:0; border-radius:999px; background:none; color:#b9c0e6;
+  font:italic 900 13px/1 'Exo 2','M PLUS 1p',sans-serif; box-shadow:none; cursor:pointer; }
+#stagejump .speed-modes button { height:24px; min-width:52px; padding:0 9px; font-size:12px; }
+.speed-modes button[data-mode=normal][aria-pressed=true], #stagejump .speed-modes button[data-mode=normal][aria-pressed=true] { background:#5fe8ff; color:#10243f; }
+.speed-modes button[data-mode=hard][aria-pressed=true], #stagejump .speed-modes button[data-mode=hard][aria-pressed=true] { background:#ff5f8f; color:#fff; }
+.speed-modes.on-ready { position:absolute; left:50%; bottom:max(3%,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:6; }
+#stagejump { align-items:center; }
+#stagejump .speed-modes { margin-left:10px; }

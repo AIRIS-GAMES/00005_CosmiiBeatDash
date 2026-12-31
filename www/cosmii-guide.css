@@ -26,3 +26,18 @@
 .memory-notice .memory-notice-copy p{margin:0;font-size:13px;line-height:1.6;white-space:pre-line;color:#d8dcf5}
 .memory-notice .world-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 @media(max-width:640px){.memory-notice .memory-notice-body{flex-direction:column;align-items:stretch}.memory-notice .memory-notice-photo{flex-basis:auto}}
+#lesson-toggle{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:42;display:flex;align-items:center;gap:7px;min-height:40px;padding:4px 6px 4px 13px;border-radius:99px;border:2px solid #a27be0;background:#1d1840f0;color:#fff;font:900 12px/1 'M PLUS 1p',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lesson-toggle[hidden]{display:none}
+#lesson-toggle b{min-width:42px;padding:8px 7px;border-radius:99px;background:#4b4470;color:#cfc8ee;text-align:center;font:900 13px/1 'Exo 2','M PLUS 1p',sans-serif}
+#lesson-toggle[aria-pressed=true] b{background:#5fffb0;color:#0d3a28}
+#lesson-toggle:focus-visible{outline:3px solid #5fe8ff;outline-offset:2px}
+/* stopped in front of an obstacle: all but Cosmii goes dim */
+#lesson-stop{position:absolute;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at calc(var(--x) + 26px) var(--y),transparent 0 74px,#0a0824c4 150px)}
+#lesson-stop[hidden]{display:none}
+#lesson-stop b{position:absolute;left:calc(var(--x) + 148px);top:var(--y);transform:translateY(-70%);font:italic 900 clamp(30px,6vw,50px)/1.1 'M PLUS 1p',sans-serif;color:#ffe14a;-webkit-text-stroke:9px #1b1440;paint-order:stroke fill;white-space:nowrap;animation:lesson-pop .7s infinite alternate ease-in-out}
+#lesson-stop[data-kind=hold] b{color:#7ff3ff}#lesson-stop[data-kind=orb] b{color:#ffb14a}
+#lesson-stop i{position:absolute;left:var(--x);top:var(--y);width:92px;height:92px;margin:-46px;border-radius:50%;border:5px solid #ffe14a;animation:lesson-ring 1s infinite}
+@keyframes lesson-pop{from{scale:1}to{scale:1.1}}
+@keyframes lesson-ring{from{scale:1.5;opacity:0}60%{opacity:1}to{scale:.8;opacity:0}}
+@media(prefers-reduced-motion:reduce){#lesson-stop b,#lesson-stop i{animation:none}}
+#app.calm #lesson-stop b,#app.calm #lesson-stop i{animation:none}

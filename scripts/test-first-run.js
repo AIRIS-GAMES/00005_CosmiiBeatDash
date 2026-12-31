@@ -13,9 +13,12 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  await page.mouse.click(420,200);await page.waitForFunction(()=>state==='play'&&!document.getElementById('play-guide').hidden);
  assert.equal(await page.locator('#play-guide strong').innerText(),'TAP!');
  // nobody taps: the first notes are "おしい！", not a game over
+ // the run waits in front of the first obstacle for the tap; with the tutorial switched OFF it runs on
+ await page.waitForFunction(()=>cosmiiGuide.holding(),{},{timeout:20000});await page.click('#lesson-toggle');
  await page.waitForFunction(()=>{const n=level.filter(o=>!isFreeNote(o));return songPos>n[1].t+0.3;});
  assert.equal(await page.evaluate(()=>state),'play');
- await page.waitForFunction(()=>localStorage.getItem('rdash_guide_tap')==='1',{},{timeout:20000});
+ // ... and still nobody taps: stage 1 is a tutorial stage, it reaches the goal anyway
+ await page.waitForFunction(()=>state==='clear',{},{timeout:40000});
  // second launch: home
  await page.reload();await page.waitForFunction(()=>bootDone&&getComputedStyle($('splash')).display==='none');
  assert.equal(await page.evaluate(()=>state),'menu');assert(await page.locator('#menu').isVisible());

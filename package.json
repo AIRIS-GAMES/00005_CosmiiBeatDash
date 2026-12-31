@@ -1,7 +1,7 @@
 {
   "name": "cosmii-rhythm-dash",
   "scripts": {
-    "test": "node scripts/test-appsflyer.mjs && node scripts/test-build.js && node scripts/test-capsule.js && node scripts/test-rhythm-chart.js && node scripts/test-audio-levels.js && node scripts/test-html-audio.js && node scripts/test-cosmii-power.js && node scripts/test-cosmii-world.js && node scripts/test-opening.js && node scripts/test-home-themes.js && node scripts/test-ui-art.js && node scripts/test-character-motion.js && node scripts/test-review-improvements.js && node scripts/test-live-tutorial.js && node scripts/test-first-run.js && node scripts/test-obstacle-patterns.js && node scripts/test-psf-analytics.js && node scripts/test-rides.js && node scripts/test-frame-cost.js && node scripts/test-stage-gimmicks.js && node scripts/test-goal-reach.js && node scripts/test-revive-gimmicks.js && node scripts/test-mission-ui.js && node scripts/test-profile-unlocks.js && node scripts/test-settings-ui.js && node scripts/check-character-cards.cjs && node scripts/check-game-bars.cjs && node scripts/check-social-panel.cjs",
+    "test": "node scripts/test-appsflyer.mjs && node scripts/test-build.js && node scripts/test-capsule.js && node scripts/test-rare-gacha.js && node scripts/test-talk.js && node scripts/test-group-talk.js && node scripts/test-rhythm-chart.js && node scripts/test-audio-levels.js && node scripts/test-html-audio.js && node scripts/test-cosmii-power.js && node scripts/test-cosmii-world.js && node scripts/test-opening.js && node scripts/test-home-themes.js && node scripts/test-ui-art.js && node scripts/test-character-motion.js && node scripts/test-review-improvements.js && node scripts/test-live-tutorial.js && node scripts/test-first-run.js && node scripts/test-tutorial-stages.js && node scripts/test-speed-modes.js && node scripts/test-dash-floor.js && node scripts/test-wind.js && node scripts/test-groove.js && node scripts/test-stop-tilt.js && node scripts/test-heavy.js && node scripts/test-shock.js && node scripts/test-mogu.js && node scripts/test-lesson-toggle.js && node scripts/test-lesson-stop.js && node scripts/test-hard-human.js && node scripts/test-obstacle-patterns.js && node scripts/test-psf-analytics.js && node scripts/test-rides.js && node scripts/test-frame-cost.js && node scripts/test-stage-gimmicks.js && node scripts/test-goal-reach.js && node scripts/test-revive-gimmicks.js && node scripts/test-mission-ui.js && node scripts/test-profile-unlocks.js && node scripts/test-settings-ui.js && node scripts/check-character-cards.cjs && node scripts/check-game-bars.cjs && node scripts/check-social-panel.cjs",
     "test:setup": "playwright install chromium",
     "preview": "node scripts/preview.js",
     "preview:phone": "npm run web:build && node scripts/preview.js --lan",
@@ -19,7 +19,8 @@
     "test:ui-art": "node scripts/test-ui-art.js",
     "test:characters": "node scripts/test-character-motion.js",
     "test:review": "node scripts/test-review-improvements.js",
-    "test:tutorial": "node scripts/test-live-tutorial.js",
+    "art:rare": "node scripts/generate-rare-cast.js",
+    "test:tutorial": "node scripts/test-live-tutorial.js && node scripts/test-tutorial-stages.js",
     "test:obstacles": "node scripts/test-obstacle-patterns.js",
     "test:analytics": "node scripts/test-psf-analytics.js",
     "test:rides": "node scripts/test-rides.js",

@@ -1,7 +1,7 @@
 /* Coin-unlocked cosmetic rides. Shared across characters; physics stays unchanged. */
 (() => {
   const KEY='cosmii_rides_v1', JOURNAL='cosmii_rides_pending_v1', COINS='rdash_coins';
-  const names=['red','blue','pink','green','purple'];
+  const names=['red','blue','pink','green','purple','gold','night','rainbow'];
   const catalog=[{id:'run',name:'走る',price:0,description:'いつもの軽快なステップ'},
     {id:'skate',name:'スケボー',price:300,description:'星のボードでスイスイ進もう'},
     {id:'bike',name:'自転車',price:600,description:'ペダルをこいで夜の街へ'}];

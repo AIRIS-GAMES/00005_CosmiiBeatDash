@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new
  await page.click('#continue-btn');await page.waitForFunction(()=>state==='ready');assert(await page.locator('#world-dialog').isHidden());
  assert(await page.evaluate(()=>beats===RHYTHM_BEATS[STAGES[stageIdx].file].beats),'Runtime must use the tracked beat grid');
  const chart=await page.evaluate(()=>({level,coins:coinDefs,zones:flipZones,orbs:orbDefs,speed:SPEED,constants:[V0,GRAV,HOLD_MAX,TAP_OFFSET]}));
- assert.equal(chart.speed,350);assert.equal(chart.constants[2],.18);assert.equal(chart.constants[3],.25);
+ assert.equal(chart.speed,300);assert.equal(chart.constants[2],.18);assert.equal(chart.constants[3],.25);
  await page.screenshot({path:path.join(root,'test-results/world-ready.png')});
  await page.locator('#cv').click({position:{x:200,y:150}});await page.waitForFunction(()=>state==='play'&&!musicEl.paused);await page.waitForTimeout(700);
  await page.keyboard.down('Space');await page.waitForTimeout(160);await page.keyboard.up('Space');await page.screenshot({path:path.join(root,'test-results/world-play.png')});

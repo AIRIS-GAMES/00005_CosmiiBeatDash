@@ -132,6 +132,7 @@ function previewTrack(track,start,onEnd){
  currentMusicGain=typeof track.gain==='number'?track.gain:FALLBACK_MUSIC_GAIN;
  el.pause();if(el.src!==currentMusicUrl){el.src=currentMusicUrl;el.load();}
  el.volume=currentMusicGain*audioPrefs.musicVolume;el.muted=!audioPrefs.music||audioPrefs.musicVolume===0;
+ setMusicRate(el,1);
  previewing={generation,start,onEnd};
  const go=()=>{if(generation!==playbackGeneration)return;try{el.currentTime=start;}catch{}Promise.resolve(el.play()).catch(()=>{if(generation===playbackGeneration){previewing=null;onEnd?.();}});};
  if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
@@ -188,6 +189,12 @@ function musicPosition(){
 }
 // True once the BGM has played out (index.html then finishes the stage on the frame clock).
 window.musicEnded=()=>!!musicEl&&(musicEl.ended||(musicEl.duration>0&&musicEl.currentTime>=musicEl.duration-0.02));
+// The song's own pitch is kept. load() falls back to defaultPlaybackRate, so set both.
+function setMusicRate(el,rate){
+ el.preservesPitch=true;if('webkitPreservesPitch' in el)el.webkitPreservesPitch=true;
+ if(el.defaultPlaybackRate!==rate)el.defaultPlaybackRate=rate;
+ if(el.playbackRate!==rate)el.playbackRate=rate;
+}
 function playTrack(offset,lead=0,newAttempt=false){
  const generation=++playbackGeneration,el=ensureMusicElement();
  el.pause();
@@ -195,6 +202,7 @@ function playTrack(offset,lead=0,newAttempt=false){
  el.volume=currentMusicGain*audioPrefs.musicVolume;
  el.muted=!audioPrefs.music||audioPrefs.musicVolume===0;
  const position=Math.max(0,offset+0.9-lead);
+ setMusicRate(el,gameRate);   // HARD
  attemptOffset=offset;
  beatIdx=beats.findIndex(b=>b.t>=offset-LEAD);if(beatIdx<0)beatIdx=beats.length;
  noteJudgeIdx=level.findIndex(o=>o.t-TAP_OFFSET>=offset-.5);if(noteJudgeIdx<0)noteJudgeIdx=level.length;

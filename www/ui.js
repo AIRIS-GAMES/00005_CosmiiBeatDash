@@ -155,7 +155,6 @@
   $('missions-open').onclick=()=>openPanel('missions','今日のミッション',$('missions-open'));
   $('more-open').onclick=()=>openPanel('more','設定',$('more-open'));
   for(const [id,key,label,short] of [['help-open','help','遊び方','遊び方'],['social-open','social','SNS','SNS'],['games-open','games','ほかのゲーム','ゲーム']]){const button=document.createElement('button');button.id=id;button.textContent=short;if(short!==label)button.setAttribute('aria-label',label);button.onclick=()=>openPanel(key,label,button);footer.append(button);}
-  const effects=Object.fromEntries(SKINS.map(s=>[s.effect,s.desc]));
   // Modules add to the menu refresh with gameUI.onRefresh(fn) instead of wrapping
   // gameUI.refresh; hooks run in registration (script) order after the base refresh.
   const refreshHooks=[];
@@ -171,27 +170,29 @@
     if(best(last)>=100&&last+1<NSTAGE&&unlocked(last+1))last++;
     continueButton.innerHTML='<small>CONTINUE · STAGE '+(last+1)+'</small><b>'+(best(last)||clearedCount()?'つづきから':'はじめる')+'</b><span>▶</span>';
     continueButton.onclick=()=>{window.fromStageSelect=false;selectStage(last);};
-    $('skineffect').textContent=effects[currentSkin().effect]||currentSkin().desc;
+    $('skineffect').textContent=currentSkin().desc;
     $('cleared').textContent=clearedCount()+' / '+NSTAGE+' ステージクリア';
     stars.innerHTML='<span aria-hidden="true">★</span> '+clearedCount()+'/'+NSTAGE;stars.setAttribute('aria-label',clearedCount()+' / '+NSTAGE+' ステージクリア');
     const tries=dailyTriesLeft();
     $('dailybtn').innerHTML='デイリー<span class="daily-pips" role="img" aria-label="残り '+tries+' / 3">'+[0,1,2].map(i=>'<i class="'+(i<tries?'on':'')+'"></i>').join('')+'</span>';
     for(const [i,b] of [...$('skins').children].entries()){
-      const names=['赤','水色','ピンク','黄緑','紫'];
-      const hints=['PERFECT判定の得点が10%アップ。高得点を狙いたい人に。','ジャンプのタイミング判定が少しやさしくなります。初めての人にも。','近くのコインを引き寄せます。コインを集めたい人に。','長押ししたとき、より高くジャンプできます。高い場所のコイン集めに。','1回のプレイにつき、ぶつかったミスを1回だけ防ぎます。クリアを目指す人に。'];
+      const names=['赤','水色','ピンク','黄緑','紫','金','夜空','虹'],rare=!!SKINS[i].rare,odds=rare&&window.cosmiiCapsule?.oddsText(SKINS[i].id);
+      const hints=['PERFECT判定の得点が10%アップ。高得点を狙いたい人に。','ジャンプのタイミング判定が少しやさしくなります。初めての人にも。','近くのコインを引き寄せます。コインを集めたい人に。','長押ししたとき、より高くジャンプできます。高い場所のコイン集めに。','1回のプレイにつき、ぶつかったミスを1回だけ防ぎます。クリアを目指す人に。','PERFECTの得点アップとコイン吸引の、2つの力を持っています。','判定がやさしくなり、長押しでより高くとべます。','得点アップ・コイン吸引・1回ガードの、3つの力を持っています。'];
       const available=skinUnlocked(i),selected=i===skinIdx;
-      b.setAttribute('aria-label',names[i]+'コスミー：'+SKINS[i].desc+'。'+hints[i]+(selected?'・選択中':available?'':`・未解放（ちがうステージを${SKINS[i].need}個クリア、または${skinPrice(i)}コインで解放）`));
+      b.classList.toggle('rare',rare);
+      if(rare&&!available)b.setAttribute('aria-label',`まだ会っていないレアコスミー。ガチャでごくまれに出会えます（${odds||''}）。ガチャを開く`);
+      else b.setAttribute('aria-label',names[i]+'コスミー：'+SKINS[i].desc+'。'+hints[i]+(selected?'・選択中':available?'':`・未解放（ちがうステージを${SKINS[i].need}個クリア、または${skinPrice(i)}コインで解放）`));
       b.setAttribute('aria-pressed',String(selected));
       b.title=b.getAttribute('aria-label');
       b.replaceChildren();
       const image=document.createElement('img');image.src=skinImageUrl(i);image.alt='';b.append(image);
       const copy=document.createElement('span');copy.className='skin-copy';
-      const name=document.createElement('strong');name.textContent=names[i]+'コスミー';
-      const effect=document.createElement('span');effect.className='skin-ability';effect.textContent=SKINS[i].desc;
-      const hint=document.createElement('small');hint.className='skin-hint';hint.textContent=hints[i];
+      const name=document.createElement('strong');name.textContent=rare&&!available?'？？？':names[i]+'コスミー';
+      const effect=document.createElement('span');effect.className='skin-ability';effect.textContent=rare&&!available?'ガチャ限定':SKINS[i].desc;
+      const hint=document.createElement('small');hint.className='skin-hint';hint.textContent=rare&&!available?'ガチャだけで、ごくまれに出会えます。':hints[i];
       // Card status as badges: ✓ in use / pick / (🔒 ★ stages needed + coin price).
       const status=document.createElement('span');status.className='skin-status';
-      status.innerHTML=selected?'<b class="badge-on">✓ 使用中</b>':available?'<b class="badge-pick">えらぶ</b>':`<b class="badge-lock">🔒 ★${SKINS[i].need}</b><b class="badge-coin"><img src="Asset/cosmo-coin.png" alt="">${skinPrice(i)}</b>`;
+      status.innerHTML=selected?'<b class="badge-on">✓ 使用中</b>':available?'<b class="badge-pick">えらぶ</b>':rare?`<b class="badge-lock">ガチャ ${odds||''}</b>`:`<b class="badge-lock">🔒 ★${SKINS[i].need}</b><b class="badge-coin"><img src="Asset/cosmo-coin.png" alt="">${skinPrice(i)}</b>`;
       copy.append(name,effect,hint,status);b.append(copy);
     }
   }
@@ -204,12 +205,22 @@
   const readyCtrl=document.createElement('div');readyCtrl.id='ready-ctrl';readyCtrl.hidden=true;readyCtrl.setAttribute('aria-hidden','true');
   readyCtrl.innerHTML='<span><i></i>タップ＝ジャンプ</span><span><i class="hold"></i>長押し＝高く</span>';
   app.append(readyCard,readyPerk,readyCtrl);
+  // NORMAL / HARD: the same switch on the start screen and on the stage map.
+  const speedBars=[];
+  function speedBar(cls,onPick){
+    const bar=document.createElement('div');bar.className='speed-modes '+cls;bar.setAttribute('role','group');bar.setAttribute('aria-label','スピード');
+    for(const m of Object.keys(SPEED_MODES)){const b=document.createElement('button');b.type='button';b.dataset.mode=m;b.textContent=m.toUpperCase();b.setAttribute('aria-label',{normal:'ノーマル',hard:'ハード、はやい'}[m]);b.onclick=()=>{setSpeedMode(m);syncSpeed();onPick?.();};bar.append(b);}
+    speedBars.push(bar);syncSpeed();return bar;
+  }
+  function syncSpeed(){for(const bar of speedBars)for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.mode===speedMode));}
+  const readySpeed=speedBar('on-ready');readySpeed.hidden=true;app.append(readySpeed);
   let readyKey='';
   function syncReady(){
     const show=state==='ready'&&!window.cosmiiTutorial?.active;
     const key=show?[stageIdx,skinIdx,Math.round(W),Math.round(player.x),Math.round(player.y)].join('|'):'';
     if(key===readyKey)return;readyKey=key;
     for(const el of [readyCard,readyPerk,readyCtrl])el.hidden=!show;
+    readySpeed.hidden=!show||dailyMode();syncSpeed();
     if(!show)return;
     const s=STAGES[stageIdx];
     $('ready-num').textContent=String(s.name||'').toUpperCase();
@@ -217,7 +228,7 @@
     $('ready-name').textContent=s.title||'';$('ready-name').hidden=!s.title;
     $('ready-hint').hidden=!s.hint;$('ready-hint').querySelector('span').textContent=s.hint||'';
     readyCard.setAttribute('aria-label',`${s.name}${s.title?'「'+s.title+'」':''}。${s.hint?s.hint+'。':''}タップしてスタート`);
-    readyPerk.textContent=effects[currentSkin().effect]||currentSkin().desc;
+    readyPerk.textContent=currentSkin().desc;
     readyPerk.style.left=((player.x+B/2)/W*100)+'%';readyPerk.style.top=((player.y-6)/DH*100)+'%';
   }
   (function watchReady(){syncReady();requestAnimationFrame(watchReady);})();
@@ -274,5 +285,5 @@
     if(now<milestoneUntil&&state==='play'){g.textAlign='center';g.font='italic 800 19px "Exo 2", "M PLUS 1p", sans-serif';const cy=lastGdir===-1?GROUND-40:76;/* on the ceiling: keep the ceiling clear */g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#2a1650';g.strokeText(milestone+' COMBO',W/2,cy);g.fillStyle='#ffe58a';g.fillText(milestone+' COMBO',W/2,cy);}
     g.textAlign='left';
   }
-  window.gameUI={refresh,onRefresh(fn){refreshHooks.push(fn);},drawHUD,notifyMission,openPanel,addSection(key,section){section.classList.add('panel-section');section.hidden=true;sections[key]=section;$('panel-content').append(section);}};refresh();
+  window.gameUI={speedBar,refresh,onRefresh(fn){refreshHooks.push(fn);},drawHUD,notifyMission,openPanel,addSection(key,section){section.classList.add('panel-section');section.hidden=true;sections[key]=section;$('panel-content').append(section);}};refresh();
 })();

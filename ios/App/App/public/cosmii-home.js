@@ -42,16 +42,18 @@
 (() => {
   const menu=$('menu');
   const WORLDS=[
-    {img:'Asset/world/rhythm-neon.jpg',name:'スターアーケード',stages:'1–4',stage:0},
-    {img:'Asset/worlds/rescue/sunset-background.jpg',name:'そらのレスキュー',stages:'5–6',stage:4},
-    {img:'Asset/worlds/cannon/background.jpg',name:'ドッカン大砲',stages:'7–8',stage:6},
-    {img:'Asset/worlds/roll/background.jpg',name:'ころころコスミー',stages:'9–10',stage:8},
-    {img:'Asset/worlds/sudoku/background.jpg',name:'ドットの階段',stages:'11–12',stage:10},
-    {img:'Asset/worlds/catch/background.jpg',name:'月夜のキャッチ',stages:'13–14',stage:12},
-    {img:'Asset/worlds/mogu/background.jpg',name:'パクパク',stages:'15–16',stage:14},
-    {img:'Asset/worlds/match/background.jpg',name:'ブロックマッチ',stages:'17–18',stage:16},
-    {img:'Asset/worlds/arcade/background.jpg',name:'ブラックアウト',stages:'19',stage:18}
+    {img:'Asset/world/rhythm-neon.jpg',name:'スターアーケード',world:'dash',stage:0},
+    {img:'Asset/worlds/rescue/sunset-background.jpg',name:'そらのレスキュー',world:'rescue',stage:5},
+    {img:'Asset/worlds/cannon/background.jpg',name:'ドッカン大砲',world:'cannon',stage:6},
+    {img:'Asset/worlds/roll/background.jpg',name:'ころころコスミー',world:'roll',stage:8},
+    {img:'Asset/worlds/sudoku/background.jpg',name:'ドットの階段',world:'sudoku',stage:10},
+    {img:'Asset/worlds/catch/background.jpg',name:'月夜のキャッチ',world:'catch',stage:12},
+    {img:'Asset/worlds/mogu/background.jpg',name:'パクパク',world:'mogu',stage:14},
+    {img:'Asset/worlds/match/background.jpg',name:'ブロックマッチ',world:'match',stage:16},
+    {img:'Asset/worlds/arcade/background.jpg',name:'ブラックアウト',world:'arcade',stage:18}
   ];
+  // Each world comes back later on: the chip names its first run of stages.
+  for(const w of WORLDS){const of=i=>window.stageGimmicks?.PLAN?.[i+1]?.world;let end=w.stage;while(of(end+1)===w.world)end++;w.stages=end>w.stage?`${w.stage+1}–${end+1}`:`${end+1}`;}
   const HOLD=10600,FADE=1400,MUSIC_OUT=500,MUSIC_IN=700;
   const trackOf=w=>AUDIO_TRACKS[STAGES[w.stage]?.file];
 

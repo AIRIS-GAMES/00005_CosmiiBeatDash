@@ -2,9 +2,9 @@
 (() => {
   const poses = [], runs = [], events = [], started = new Map();
   const clock = () => performance.now()/1000;
-  const colors = ['#ffe16a','#81eaff','#ff92cc','#c5ff82','#d5a0ff'];
-  const labels = ['リズム上手！','ナイスステップ','みーつけた！','ふわ〜り','いたずら回避！'];
-  ['red','blue','pink','green','purple'].forEach((name,i)=>{
+  const colors = ['#ffe16a','#81eaff','#ff92cc','#c5ff82','#d5a0ff','#ffe89a','#b9c4ff','#ffc9ef'];
+  const labels = ['リズム上手！','ナイスステップ','みーつけた！','ふわ〜り','いたずら回避！','キラキラ！','ほしのリズム','にじのきせき！'];
+  ['red','blue','pink','green','purple','gold','night','rainbow'].forEach((name,i)=>{
     const image=new Image();
     image.onload=()=>{poses[i]=trimSprite(image);window.cosmiiWardrobe?.bake(i);};
     image.src=`Asset/world/cast-neon/${name}-hands.png`;
@@ -26,9 +26,9 @@
   function emit(kind, x, y) {
     const now=clock();
     if(kind==='jump') { started.set('jump',now); return; }
-    if(kind==='coin' && skinIdx!==2) return;
-    if(kind==='hold' && (skinIdx!==3 || now-(started.get('hold')??-9)<0.8)) return;
-    if(kind==='judge' && skinIdx!==0 && skinIdx!==1) return;
+    if(kind==='coin' && !skinEffect('coin')) return;
+    if(kind==='hold' && (!skinEffect('hold') || now-(started.get('hold')??-9)<0.8)) return;
+    if(kind==='judge' && !skinEffect('score') && !skinEffect('judge')) return;
     started.set(kind,now); started.set('reaction',now);
     // Coalesce consecutive pickups; limit effects so they never hide the next obstacle.
     if(events.some(e=>e.kind===kind&&now-e.at<0.18)) return;
@@ -37,19 +37,19 @@
   }
   function pose(now=clock()) {
     const jumpAge=now-(started.get('jump')??-9), landAge=now-landAt;
-    const squash=[.2,.12,.24,.16,.18][skinIdx];
+    const squash=[.2,.12,.24,.16,.18,.2,.14,.22][skinIdx];
     let sx=1,sy=1,tilt=0;
     if(player.grounded) {
       const k=Math.exp(-Math.max(0,landAge)/.11);
       sx+=squash*k;sy-=squash*k;
-      tilt=Math.sin(Math.max(0,landAge)*24)*k*[.08,.12,.08,.04,-.14][skinIdx];
+      tilt=Math.sin(Math.max(0,landAge)*24)*k*[.08,.12,.08,.04,-.14,.08,.05,.1][skinIdx];
     } else {
       // Anticipation is visual only: there is no input delay.
       const launch=Math.max(0,1-jumpAge/.09);
       sx=1+launch*.14;sy=1-launch*.12;
       const v=Math.tanh(player.vy/400)*lastGdir;
-      tilt=[-.12,.16,-.1,.04,-.18][skinIdx]*v;
-      sy+=(1-launch)*[.06,.03,.08,.02,.04][skinIdx];
+      tilt=[-.12,.16,-.1,.04,-.18,-.1,.06,-.14][skinIdx]*v;
+      sy+=(1-launch)*[.06,.03,.08,.02,.04,.05,.03,.07][skinIdx];
     }
     const reacting=now-(started.get('reaction')??-9)<.65;
     const airborne=!player.grounded && (skinIdx!==4 || reacting);
@@ -57,7 +57,7 @@
     // Distance-driven stride stays in sync with scrolling, freezes on pause and
     // restarts deterministically on retry. A tucked-foot frame is used in the air.
     const frame=window.reducedEffects||!player.grounded||state==='ready'?1:
-      Math.floor(Math.max(0,songPos)*SPEED/160*4)%4;
+      Math.floor(Math.max(0,songX(songPos))*SPEED/160*4)%4;
     const ride=window.cosmiiRides?.art(skinIdx,frame);
     const rideType=ride?cosmiiRides.selected():'run';
     if(ride){sx=1;sy=1;tilt*=.4;}

@@ -113,8 +113,9 @@ API仕様：[GameAnalytics JavaScript Event Tracking](https://docs.gameanalytics
 | `BeatPSF:v1:` の後 | 記録条件 |
 |---|---|
 | `capsule_open:home:{color}` | ホームのカプセルボタンを開いたとき |
-| `capsule_pull:{free\|coin}:{n\|r\|sr}` | コイン・所持品・無料利用日・天井などの保存が確定したとき |
+| `capsule_pull:{free\|coin\|ticket\|ten}:{n\|r\|sr\|ur}` | コイン・所持品・無料利用日・天井などの保存が確定したとき |
 | `capsule_dup:{color}:bond` | 重複で、そのとき選んでいたコスミーにきずな+10が確定したとき |
+| `character_unlock:{gold\|night\|rainbow}:capsule` | ガチャで新しいレアコスミーに出会ったとき（色の一覧は gold / night / rainbow を含む） |
 | `skin_equip:{color}:{head\|face\|color}` | 部位を着用・交換・取り外しし、保存したとき |
 
 有料の成功時のみ Resource Sink の `Coins / Capsule / pull` に100を記録する。これらのイベントは関心反応（`interest:profile`・`interest:sns`）の分子に含めない。

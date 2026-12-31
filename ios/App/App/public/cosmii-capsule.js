@@ -1,9 +1,18 @@
-/* In-game coins and a daily free draw. Capsule inventory is shared; outfits are per Cosmii. */
+/* In-game coins, stage tickets and a daily free draw. Capsule inventory is shared; outfits are per Cosmii.
+   UR = a rare Cosmii to play as (SKINS with `rare` in index.html), owned as "cos-<id>". */
 (() => {
   'use strict';
   const KEY = 'cosmii_capsule_v1', JOURNAL = 'cosmii_capsule_pending_v1', COINS = 'rdash_coins';
-  const PRICE = 100, PITY = 10, BOND = 10, ROOT = 'Asset/world/capsule/';
+  const PRICE = 100, TEN = 10, PITY = 10, BOND = 10, RARE_BOND = 100, ROOT = 'Asset/world/capsule/';
   const colors = ['red','blue','pink','green','purple'], names = ['赤','水色','ピンク','黄緑','紫'];
+  const rareNames = { gold:'金', night:'夜空', rainbow:'虹' };
+  // Odds of one draw. An SR or better comes at least every PITY draws: that draw is SR (or UR, at its usual odds).
+  const RATE = { n:.70, r:.25, sr:.045, ur:.005 };
+  const RARE_SHARE = { gold:.6, night:.3, rainbow:.1 };   // of the UR draws: 0.3% / 0.15% / 0.05%
+  // The first clear of these stages is worth one ticket (one draw each).
+  const TICKET_STAGES = [5,10,15,20,25,30];
+  const pct = x => +(x*100).toFixed(3)+'%';
+  const oddsText = id => pct(RATE.ur*RARE_SHARE[id]);
   const slots = { head:'頭', face:'顔', color:'カラー' };
   const items = [
     ['phones','ヘッドホン','n','head'], ['cap','ナイトキャップ','n','head'],
@@ -14,6 +23,8 @@
     ['gold','ゴールドカラー','sr','color'], ['halo','ネオンの輪','sr','head'],
   ].map(([id,name,rarity,slot]) => ({id,name,rarity,slot}));
   const byId = Object.fromEntries(items.map(item => [item.id,item]));
+  const rares = SKINS.flatMap((skin,index) => skin.rare ? [{id:'cos-'+skin.id,key:skin.id,name:rareNames[skin.id]+'コスミー',rarity:'ur',index}] : []);
+  const ownable = {...byId, ...Object.fromEntries(rares.map(item => [item.id,item]))};
   const pools = Object.fromEntries(['n','r','sr'].map(rarity => [rarity,items.filter(item => item.rarity===rarity)]));
   let storageOK = true, busy = false;
   const snapshotKeys = [COINS, KEY, window.cosmiiBond.storageKey];
@@ -34,7 +45,7 @@
   function read() {
     let value = {};
     try { value = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
-    const owned = Array.isArray(value.owned) ? [...new Set(value.owned.filter(id => Object.hasOwn(byId,id)))] : [];
+    const owned = Array.isArray(value.owned) ? [...new Set(value.owned.filter(id => Object.hasOwn(ownable,id)))] : [];
     const outfits = colors.map((_,i) => Object.fromEntries(Object.keys(slots).flatMap(slot => {
       const id = value.outfits?.[i]?.[slot];
       const valid = Object.hasOwn(byId,id) && byId[id].slot === slot &&
@@ -42,36 +53,58 @@
       return valid ? [[slot,id]] : [];
     })));
     return { owned, outfits, freeDay:typeof value.freeDay==='string'?value.freeDay:'',
+      ticketsUsed:Number.isInteger(value.ticketsUsed)?Math.max(0,value.ticketsUsed):0,
       misses:Number.isInteger(value.misses)?Math.min(PITY-1,Math.max(0,value.misses)):0 };
   }
   let saved = read();
   const free = () => saved.freeDay !== dayKey();
   const has = item => saved.owned.includes(item.id);
-  const name = i => names[i]+'コスミー';
+  const tickets = () => Math.max(0,TICKET_STAGES.filter(n => best(n-1)>=100).length-saved.ticketsUsed);
+  const name = i => (names[i] || rareNames[SKINS[i]?.id])+'コスミー';
+  const wearerOf = i => i < colors.length ? i : 0;   // rare Cosmii are not dressed up
   const source = (item, direction='front') => ROOT+'items/'+item.id+'-'+direction+'.png';
   for (const [i,outfit] of saved.outfits.entries()) window.cosmiiWardrobe.setOutfit(i,outfit);
 
-  function pull(method) {
-    if (busy || !storageOK || state !== 'menu' || (method !== 'free' && method !== 'coin')) return null;
+  function draw(misses) {
+    const roll = Math.random();
+    if (roll >= 1-RATE.ur) {
+      let share = Math.random(), item = rares[rares.length-1];
+      for (const rare of rares) { if (share < RARE_SHARE[rare.key]) { item = rare; break; } share -= RARE_SHARE[rare.key]; }
+      return item;
+    }
+    const rarity = misses >= PITY-1 || roll >= RATE.n+RATE.r ? 'sr' : roll < RATE.n ? 'n' : 'r', pool = pools[rarity];
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  // One draw ('free', 'coin', 'ticket') or ten ('ten'): saved all together or not at all.
+  const COST = { free:0, ticket:0, coin:PRICE, ten:PRICE*TEN };
+  const pull = method => method === 'ten' ? null : pullAll(method)?.[0] || null;
+  function pullAll(method) {
+    if (busy || !storageOK || state !== 'menu' || !Object.hasOwn(COST,method)) return null;
     saved = read();
     if (method === 'free' && !free()) return null;
-    const coins = totalCoins();
-    if (method === 'coin' && (!Number.isSafeInteger(coins) || coins < PRICE)) return null;
+    if (method === 'ticket' && !tickets()) return null;
+    const coins = totalCoins(), cost = COST[method];
+    if (cost && (!Number.isSafeInteger(coins) || coins < cost)) return null;
     busy = true;
-    const roll = Math.random();
-    const rarity = saved.misses >= PITY-1 || roll >= .95 ? 'sr' : roll < .70 ? 'n' : 'r';
-    const pool = pools[rarity], item = pool[Math.floor(Math.random()*pool.length)];
-    const duplicate = saved.owned.includes(item.id), i = skinIdx;
-    const next = { ...saved, owned:duplicate?saved.owned:[...saved.owned,item.id],
-      misses:rarity==='sr'?0:saved.misses+1, freeDay:method==='free'?dayKey():saved.freeDay };
-    let journalWritten = false, bond;
+    const owned = saved.owned.slice(), results = [], bonds = [];
+    let misses = saved.misses;
+    for (let k = 0; k < (method === 'ten' ? TEN : 1); k++) {
+      const item = draw(misses), duplicate = owned.includes(item.id);
+      if (!duplicate) owned.push(item.id);
+      misses = item.rarity === 'sr' || item.rarity === 'ur' ? 0 : misses+1;
+      // A repeat: bond with the Cosmii in use, or with the rare one that came back.
+      results.push({ item, duplicate, i:item.rarity==='ur'?item.index:skinIdx, bond:duplicate?(item.rarity==='ur'?RARE_BOND:BOND):0 });
+    }
+    const next = { ...saved, owned, misses, freeDay:method==='free'?dayKey():saved.freeDay,
+      ticketsUsed:saved.ticketsUsed+(method==='ticket'?1:0) };
+    let journalWritten = false;
     try {
       const snapshot = Object.fromEntries(snapshotKeys.map(key => [key,localStorage.getItem(key)]));
       localStorage.setItem(JOURNAL,JSON.stringify(snapshot));
       journalWritten = true;
-      if (method === 'coin') localStorage.setItem(COINS,String(coins-PRICE));
+      if (cost) localStorage.setItem(COINS,String(coins-cost));
       localStorage.setItem(KEY,JSON.stringify(next));
-      if (duplicate) bond = window.cosmiiBond.gain(i,BOND,'capsule',true);
+      for (const r of results) if (r.bond) bonds.push([r.i,window.cosmiiBond.gain(r.i,r.bond,'capsule',true)]);
       localStorage.removeItem(JOURNAL);
       saved = next;
     } catch {
@@ -79,12 +112,16 @@
       toast('保存できなかったため、カプセルを取り消しました。');
       return null;
     } finally { busy = false; }
-    if (method==='coin') gaCoins('Sink',PRICE,'Capsule','pull');
-    window.beatPSF?.event('capsule_pull',method,rarity);
-    if (duplicate) window.beatPSF?.event('capsule_dup',colors[i],'bond');
-    if (bond?.up) window.beatPSF?.event('bond_level',colors[i],'lv_'+bond.after);
+    const who = i => colors[i] || SKINS[i].id;
+    if (cost) gaCoins('Sink',cost,'Capsule',method==='ten'?'pull_ten':'pull');
+    for (const r of results) {
+      window.beatPSF?.event('capsule_pull',method,r.item.rarity);
+      if (r.duplicate) window.beatPSF?.event('capsule_dup',who(r.i),'bond');
+      else if (r.item.rarity==='ur') window.beatPSF?.event('character_unlock',who(r.i),'capsule');
+    }
+    for (const [i,b] of bonds) if (b?.up) window.beatPSF?.event('bond_level',who(i),'lv_'+b.after);
     refreshMenu();
-    return {item,duplicate,i};
+    return results;
   }
   function equip(i,id,toggle=true) {
     if (!Number.isInteger(i) || !colors[i] || !skinUnlocked(i) || !Object.hasOwn(byId,id)) return false;
@@ -125,11 +162,16 @@
   const handle=image(cabinet,ROOT+'machine-handle.png','capsule-handle');
   const chute=image(cabinet,ROOT+'capsule-n.png','capsule-chute'); chute.hidden=true;
   const controls=make('div','capsule-controls',machine);
-  make('h3','capsule-word',controls).textContent='CAPSULE';
+  make('h3','capsule-word',controls).textContent='GACHA';
   const pityText=make('p','capsule-pity',controls);
   const balance=make('p','capsule-balance',controls);
   const freeButton=button(controls,'今日の無料 1回',()=>animate('free'),'capsule-free');
-  const payButton=button(controls,'100 コインで1回',()=>animate('coin'),'capsule-pay');
+  const ticketButton=button(controls,'',()=>animate('ticket'),'capsule-ticket');
+  const payRow=make('div','capsule-pay-row',controls);
+  const payButton=button(payRow,'1回 100コイン',()=>animate('coin'),'capsule-pay');
+  const tenButton=button(payRow,'10連 '+(PRICE*TEN).toLocaleString()+'コイン',()=>animate('ten'),'capsule-pay capsule-ten');
+  const rates=make('div','capsule-rates',controls);
+  rates.innerHTML=`<p><b>N</b> ${pct(RATE.n)}　<b>R</b> ${pct(RATE.r)}　<b>SR</b> ${pct(RATE.sr)}　<b class="ur">UR</b> ${pct(RATE.ur)}</p><p>UR＝ガチャ限定コスミー（${rares.map(r=>rareNames[r.key]+' '+oddsText(r.key)).join('・')}）</p><p>SR確定の回：SR ${pct(1-RATE.ur)}・UR ${pct(RATE.ur)}</p>`;
   const reveal=make('div','capsule-reveal',machine);
   reveal.hidden=true;
   reveal.setAttribute('aria-live','polite');
@@ -159,19 +201,24 @@
   const closetButton=button($('charcol'),'きせかえ',()=>openCloset(skinIdx,closetButton),'capsule-home-closet');
   const actions=make('div','capsule-home-actions',$('charcol'));
   actions.append($('rides-open'),closetButton);
-  const opener=button($('home-footer'),'カプセル',()=>openMachine(opener,true),'capsule-home-open');
+  const opener=button($('home-footer'),'ガチャ',()=>openMachine(opener,true),'capsule-home-open');
   opener.prepend(image(null,ROOT+'capsule-r.png','capsule-footer-icon'));
   const badge=make('i','capsule-free-dot',opener);badge.hidden=true;
   badge.setAttribute('aria-hidden','true');
 
   function renderShop() {
-    pityText.textContent='SR確定まで あと '+(PITY-saved.misses)+' 回';
+    const n=tickets();
+    pityText.textContent='SR以上確定まで あと '+(PITY-saved.misses)+' 回';
     balance.textContent='所持コイン '+totalCoins().toLocaleString();
     freeButton.textContent=free()?'今日の無料 1回':'今日の無料分は使用済み';
     freeButton.disabled=animating || !storageOK || !free();
+    ticketButton.hidden=!n;
+    ticketButton.textContent='🎟 チケットで1回（'+n+'枚）';
+    ticketButton.disabled=animating || !storageOK;
     payButton.disabled=animating || !storageOK || totalCoins()<PRICE;
-    badge.hidden=!free();
-    opener.setAttribute('aria-label',free()?'カプセル・今日の無料分あり':'カプセル');
+    tenButton.disabled=animating || !storageOK || totalCoins()<PRICE*TEN;
+    badge.hidden=!free()&&!n;
+    opener.setAttribute('aria-label','ガチャ'+(free()?'・今日の無料分あり':'')+(n?'・チケット'+n+'枚':''));
   }
   function renderCloset() {
     const i=wearerIndex;
@@ -188,55 +235,83 @@
       hint.textContent=slots[item.slot]+(active?' ・着用中':'');
     }
   }
-  function openMachine(from,track) {
+  function openMachine(from=opener,track=false) {
     if (state!=='menu') return;
     animationToken++;animating=false;reveal.hidden=true;chute.hidden=true;
     handle.classList.remove('turn');chute.classList.remove('roll');
     saved=read();renderShop();
-    gameUI.openPanel('capsule','コスミーのカプセル',from);
+    gameUI.openPanel('capsule','コスミーのガチャ',from);
     if(track)window.beatPSF?.event('capsule_open','home',colors[skinIdx]);
   }
   function openCloset(i=skinIdx,from=closetButton) {
-    wearerIndex=skinUnlocked(i)?i:skinIdx;
+    wearerIndex=wearerOf(skinUnlocked(i)?i:skinIdx);
     saved=read();renderCloset();
     gameUI.openPanel('closet','きせかえ',from);
   }
   function animate(method) {
     if (animating) return;
-    const prize=pull(method);
-    if (!prize) { renderShop(); return; }
+    const prizes=pullAll(method);
+    if (!prizes) { renderShop(); return; }
     const token=++animationToken;
     animating=true;reveal.hidden=true;renderShop();
     const reduced=!!window.reducedEffects || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    chute.src=ROOT+'capsule-'+prize.item.rarity+'.png';chute.hidden=false;
+    const order=['n','r','sr','ur'], top=prizes.reduce((a,b)=>order.indexOf(b.item.rarity)>order.indexOf(a)?b.item.rarity:a,'n');
+    chute.src=ROOT+'capsule-'+top+'.png';chute.hidden=false;
     handle.classList.toggle('turn',!reduced);chute.classList.toggle('roll',!reduced);
     setTimeout(()=>{
       if(token!==animationToken)return;
       animating=false;chute.hidden=true;
       handle.classList.remove('turn');chute.classList.remove('roll');
-      showPrize(prize);
+      if(prizes.length===1)showPrize(prizes[0]);else showRares(prizes);
       renderShop();
       if (!$('ui-panel').hidden && $('ui-panel').dataset.section==='capsule') reveal.querySelector('button').focus();
     },reduced?130:1420);
   }
-  function showPrize({item,duplicate,i}) {
+  // Ten at once: a rare Cosmii steps out on its own first, then the whole tray.
+  function showRares(prizes, left=prizes.filter(p=>p.item.rarity==='ur')) {
+    if (left.length) { showPrize(left[0],()=>showRares(prizes,left.slice(1))); return; }
+    showTray(prizes);
+  }
+  function showTray(prizes) {
+    reveal.replaceChildren();
+    const best=prizes.some(p=>p.item.rarity==='ur')?'ur':'sr';
+    reveal.dataset.rarity=best;reveal.dataset.reduced=String(!!window.reducedEffects);
+    const tray=make('div','capsule-tray',reveal);
+    for (const {item,duplicate,bond} of prizes) {
+      const cell=make('div','capsule-tray-item',tray);cell.dataset.rarity=item.rarity;
+      if(item.rarity==='ur')image(cell,SKINS[item.index].src);
+      else if(item.slot==='color')make('i','capsule-color '+item.id,cell);
+      else image(cell,source(item));
+      make('small','capsule-rarity',cell).textContent=item.rarity.toUpperCase();
+      make('strong','',cell).textContent=item.name;
+      make('em',duplicate?'':'new',cell).textContent=duplicate?'きずな +'+bond:'NEW';
+    }
+    const buttons=make('div','capsule-reveal-actions',reveal);
+    button(buttons,'きせかえを見る',()=>openCloset(skinIdx,opener));
+    button(buttons,'ガチャにもどる',()=>openMachine(opener,false));
+    reveal.hidden=false;
+  }
+  function showPrize({item,duplicate,i,bond},next) {
     reveal.replaceChildren();
     reveal.dataset.rarity=item.rarity;
     reveal.dataset.reduced=String(!!window.reducedEffects);
     const prize=make('div','capsule-reveal-art',reveal);
     image(prize,ROOT+'capsule-open-'+item.rarity+'.png','capsule-open-shell');
-    if(item.slot==='color')make('i','capsule-color '+item.id+' capsule-reveal-item',prize);
+    if(item.rarity==='ur')image(prize,SKINS[item.index].src,'capsule-reveal-item capsule-reveal-cosmii');
+    else if(item.slot==='color')make('i','capsule-color '+item.id+' capsule-reveal-item',prize);
     else image(prize,source(item),'capsule-reveal-item');
     make('div','capsule-reveal-rarity',reveal).textContent=item.rarity.toUpperCase();
     make('h3','',reveal).textContent=item.name;
-    if (duplicate) make('p','',reveal).textContent='もう持っているので '+name(i)+'とのきずな +10 に変わりました';
+    if (duplicate) make('p','',reveal).textContent=(item.rarity==='ur'?'また会えたので ':'もう持っているので ')+name(i)+'とのきずな +'+bond+' に変わりました';
+    else if (item.rarity==='ur') make('p','',reveal).textContent='レアコスミーに出会えた！ '+SKINS[item.index].desc;
     const buttons=make('div','capsule-reveal-actions',reveal);
-    button(buttons,name(i)+'に着せる',()=>{if(equip(i,item.id,false))openCloset(i,opener);});
-    button(buttons,'もう1回',()=>openMachine(opener,false));
+    if(item.rarity==='ur')button(buttons,'この子で遊ぶ',()=>{skinIdx=item.index;localStorage.setItem('rdash_skin',item.index);gaDesign('Skin:Select:'+SKINS[item.index].n,1);refreshMenu();if(next)next();else{$('panel-close').click();toast(item.name+'で遊ぼう！');}});
+    else{const w=wearerOf(i);button(buttons,name(w)+'に着せる',()=>{if(equip(w,item.id,false))openCloset(w,opener);});}
+    button(buttons,next?'つぎへ ▶':'もう1回',next||(()=>openMachine(opener,false)));
     reveal.hidden=false;
   }
 
-  window.cosmiiCapsule={openCloset,pull,equip,items,free,inspect:()=>structuredClone(saved)};
+  window.cosmiiCapsule={openCloset,openMachine,oddsText,tickets,ticketStages:TICKET_STAGES,rares,RATE,RARE_SHARE,pullAll,pull,equip,items,free,inspect:()=>structuredClone(saved)};
   window.cosmiiWardrobe.setPortrait($('charimg'),skinIdx,'front',skinImageUrl(skinIdx));
   gameUI.onRefresh(renderShop);
   addEventListener('storage',e=>{

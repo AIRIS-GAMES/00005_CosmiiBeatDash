@@ -62,7 +62,7 @@
       startedAt = songPos;
       running = true;
       activationCount++;
-      currentCharacter = SKINS[Math.floor(Math.random() * SKINS.length)];
+      currentCharacter = SKINS[Math.floor(Math.random() * SKINS.filter(s => !s.rare).length)];
       art.src = currentCharacter.src;
       activateFever(FEVER_SECONDS);
       gaDesign('Power:Start', 1);

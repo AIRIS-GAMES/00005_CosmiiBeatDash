@@ -60,7 +60,7 @@
     {file:'theme-sunset.jpg',name:'サンセットドリーム',floor:789/941},
     {file:'theme-aurora.jpg',name:'オーロラステージ',floor:798/941}
   ];
-  const themeFor=i=>({...themes[((i%5)+5)%5],hue:[0,18,-18,35][Math.floor(Math.max(0,i)/5)%4]});
+  const themeFor=i=>i===NSTAGE?{...themes[0],hue:0}:({...themes[((i%5)+5)%5],hue:[0,18,-18,35,-35,55,-55,75,-75,100][Math.floor(Math.max(0,i)/5)%10]});
   let paintedStage=-1;
   function applyTheme(i){
     if(paintedStage===i)return;paintedStage=i;
@@ -116,13 +116,16 @@
     }else context.drawImage(art.image,...art.crop,0,0,shape.w,shape.h);
     context.restore();return true;
   }
-  const names=['赤','水色','ピンク','黄緑','紫'], ids=['red','blue','pink','green','purple'];
+  const names=['赤','水色','ピンク','黄緑','紫','金','夜空','虹'], ids=['red','blue','pink','green','purple','gold','night','rainbow'];
   const summaries=[
-    '好奇心いっぱいで、楽しいことには一直線。黄緑を気に入り、いつも一緒に遊ぼうと誘う。',
-    'おしゃれが好きで、ちょっぴりマイペース。かわいいものに目がなく、センスのよいコーデが得意。',
-    '好奇心が強く、少しマイペースな猫気質。きゅるんとした表情で、みんなを和ませるムードメーカー。',
-    'のんびり屋で、いつも糸目のコスミー。感情を大きく表に出さないけれど、困っている仲間を放っておけない。',
-    '水色の弟。いたずら好きで、周囲をよく見ている。姉の失敗を、陰でそっとフォローする。'
+    '子ども心を忘れない、遊びの天才。よかれと思って動いて、大さわぎになることも。',
+    '気配り上手で世話やき。大切な相手と、安心してすごす時間が好き。',
+    'かわいい自分が大好き。人の評価にしばられず、いやなことは「いや」と言える、明るい甘えんぼう。',
+    'めんどうなことを避けて、食べてのんびりしたい省エネな子。食いしんぼうで、いつも眠そう。',
+    'むじゃきな赤ちゃん。歌とまねっこが好きで、「あぐあぐ」とひとことで話す。',
+    'かんむりをかぶった、上品な金のコスミー。すました顔をしているけれど、みんなのお茶会が気になっている。',
+    '星空をまとった、しずかな夜のコスミー。みんなが眠ったあと、ひとりで月をながめている。',
+    '水晶の角を持つ、まぼろしの虹のコスミー。見つけてもらえるのを、ずっと待っていた。'
   ];
   const social=[['x','X','https://x.com/airis_games'],['tiktok','TikTok','https://www.tiktok.com/@airis_games_official'],['instagram','Instagram','https://www.instagram.com/airis_games_official']];
   const modal=document.createElement('section');modal.id='world-dialog';modal.className='overlay';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','world-title');app.append(modal);
@@ -182,8 +185,8 @@
     window.beatPSF?.profile(index,source,skinUnlocked(index));
     const unlocked=skinUnlocked(index),need=SKINS[index].need,count=Math.min(clearedCount(),need);
     const tagline=summaries[index].split('。')[0]+'。';
-    const closet=window.cosmiiCapsule?'<button id="profile-closet" type="button">きせかえ</button>':'';
-    const content=unlocked?`<p class="profile-tagline">${tagline}</p>${window.cosmiiBond?.profileHtml(index)||''}<div class="profile-perk"><span aria-hidden="true">★</span><span><small>ゲーム内の効果</small><b>${SKINS[index].desc}</b></span></div><div class="profile-row"><button id="profile-select">この子で遊ぶ ▶</button>${closet}`:
+    const rare=!!SKINS[index].rare,closet=window.cosmiiCapsule&&!rare?'<button id="profile-closet" type="button">きせかえ</button>':'';
+    const content=unlocked?`<p class="profile-tagline">${tagline}</p>${window.cosmiiBond?.profileHtml(index)||''}<div class="profile-perk"><span aria-hidden="true">★</span><span><small>ゲーム内の効果</small><b>${SKINS[index].desc}</b></span></div><div class="profile-row"><button id="profile-select">この子で遊ぶ ▶</button>${closet}`:rare?`<div class="profile-locked"><strong>ガチャ限定のレアコスミー</strong><small>ガチャだけで、ごくまれに出会えます。<br>出現率 ${window.cosmiiCapsule?.oddsText(SKINS[index].id)||''}</small></div><div class="profile-row"><button id="profile-capsule">ガチャへ ▶</button>`:
       `<div class="profile-locked"><strong>🔒 あと ${Math.max(0,need-count)} ステージ</strong><div class="profile-need" role="progressbar" aria-label="キャラクター解放までの進み具合" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${count}"><i style="width:${count/need*100}%"></i><span>${count} / ${need}</span></div><small>ちがうステージをクリアすると数が増えます</small></div><div class="profile-row"><button id="profile-unlock"><img src="Asset/cosmo-coin.png" alt=""> ${skinPrice(index)} で解放</button>`;
     const links=`<nav class="profile-social" aria-label="公式SNS">${social.map(([id,label,url])=>`<a data-social="${id}" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="公式${label}（外部サイトで開く）"><img src="Asset/social/${{x:'X',tiktok:'TikTok',instagram:'instagram'}[id]}.png" alt=""></a>`).join('')}</nav></div>`;
     open(`<div class="world-paper world-profiles game-paper">${gameHead('cast','CHARACTERS','コスミー紹介',`出会った <b>${ids.filter((_,i)=>skinUnlocked(i)).length} / ${ids.length}</b>`)}<div class="profile-layout"><div class="world-profile-tabs">${ids.map((id,i)=>`<button data-character="${i}" aria-label="${names[i]}の紹介${skinUnlocked(i)?'':'・未解放'}" aria-pressed="${i===index}" class="${skinUnlocked(i)?'':'locked'}"><img class="${skinUnlocked(i)?'':'profile-silhouette'}" src="${ASSET}cast-neon/${id}.png" alt=""></button>`).join('')}</div><div class="world-profile-body"><div class="profile-stage"><img class="${unlocked?'':'profile-silhouette'}" src="${ASSET}cast-neon/${ids[index]}.png" alt="${unlocked?names[index]:'未解放のコスミーのシルエット'}"></div><div class="profile-info"><h3 class="profile-name"><small>NO.0${index+1}</small>${unlocked?names[index]+'コスミー':'？？？'}</h3>${content}${links}</div></div></div></div>`);
@@ -194,6 +197,7 @@
       modal.querySelector('#profile-closet')?.addEventListener('click',()=>{close();window.cosmiiCapsule.openCloset(index);});
     }
     modal.querySelector('#profile-select')?.addEventListener('click',()=>{if(!skinUnlocked(index))return;skinIdx=index;localStorage.setItem('rdash_skin',index);gaDesign('Skin:Select:'+SKINS[index].n,1);refreshMenu();close();});
+    modal.querySelector('#profile-capsule')?.addEventListener('click',()=>{close();window.cosmiiCapsule?.openMachine();});
     modal.querySelector('#profile-unlock')?.addEventListener('click',()=>{close();$('avatar-btn').click();});
     modal.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>profiles(Number(b.dataset.character),'profile'));modal.querySelectorAll('[data-social]').forEach(a=>a.onclick=()=>{emit('external_click',a.dataset.social);window.beatPSF?.external(a.dataset.social,'profile');});emit(unlocked?'profile_open':'profile_locked',source+'_'+ids[index]);
   }
@@ -259,7 +263,7 @@
       // Alternating mirrored panels meet at identical image edges without a hard wrap.
       // Counted from the start of the 3-2-1 run-up, so the scenery moves while counting.
       const runUp=typeof COUNT_SEC==="number"?LEAD+COUNT_SEC:0;
-      const distance=Math.max(0,songPos+runUp)*scenerySpeed();
+      const distance=Math.max(0,songX(songPos)+runUp)*scenerySpeed();
       const phase=((distance/W)%2)*100;
       // Write only what changed: the DOM is otherwise dirtied every frame even
       // while paused, dead or in the menu.

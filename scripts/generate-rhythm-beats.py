@@ -23,6 +23,7 @@ WORLD_FILES = {
     'world-bgm/cannon.mp3': {},
     'world-bgm/roll.m4a': {'half': True},
     'world-bgm/sudoku.mp3': {},
+    'world-bgm/sudoku-long.mp3': {},
     'world-bgm/catch.mp3': {},
     'world-bgm/mogu.mp3': {},
     'world-bgm/match.mp3': {},

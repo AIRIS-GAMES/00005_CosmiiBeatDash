@@ -7,9 +7,9 @@
   'use strict';
   const ACCENT = { dash: '#5fe8ff', rescue: '#ff8fc0', cannon: '#ffd76a', roll: '#ff7fb4', sudoku: '#f0a040',
     catch: '#ffe08a', mogu: '#8fd84f', match: '#c79bff', arcade: '#ff4fd8' };
-  const LABEL = { pad: 'ジャンプ台', jelly: 'クラゲ', ring: '浮き輪くぐり', cake: '飛んでくるケーキ', cannon: '大砲', ball: 'トゲトゲ隕石',
-    stairs: '組み上がる階段', prize: '落ちてくる景品', arm: 'アーム', mogu: 'パクパク', match: '乗ってそろえる', dark: '停電' };
-  const ICON_ORDER = ['pad', 'ring', 'cannon', 'ball', 'stairs', 'arm', 'prize', 'mogu', 'match', 'dark', 'jelly', 'cake'];
+  const LABEL = { dash: 'ダッシュ床', slow: 'スロー床', wind: 'ふわふわ風', groove: 'ノリノリロード', tilt: 'ぐらぐらロード', stop: 'ピタッ！ストップ', heavy: 'ズシッ床', shock: 'ビリビリ床', pad: 'ジャンプ台', jelly: 'クラゲ', ring: '浮き輪くぐり', cake: '飛んでくるケーキ', cannon: '大砲', ball: 'トゲトゲ隕石',
+    stairs: '組み上がる階段', prize: '落ちてくる流れ星', arm: 'アーム', mogu: '星なげMOGU', match: '乗ってそろえる', dark: '停電' };
+  const ICON_ORDER = ['groove', 'tilt', 'heavy', 'shock', 'stop', 'dash', 'slow', 'wind', 'pad', 'ring', 'cannon', 'ball', 'stairs', 'arm', 'prize', 'mogu', 'match', 'dark', 'jelly', 'cake'];
   const worldOf = i => window.stageGimmicks?.PLAN?.[i + 1]?.world || 'dash';
   const gimmicks = i => Object.keys(STAGES[i].gimmick || {}).filter(k => LABEL[k]);
   const TW = 160, TH = 96;
@@ -57,20 +57,42 @@
     return c;
   }
 
+  // 30 cards are a long way to swipe: one button per ten stages.
+  function jumpBar(grid, cards) {
+    let bar = document.getElementById('stagejump');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'stagejump'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'ステージへ移動'); grid.before(bar); }
+    const centre = card => { const g = grid.getBoundingClientRect(), r = card.getBoundingClientRect(); return grid.scrollLeft + r.left - g.left; };
+    bar.innerHTML = '';
+    const speed = bar.speed ||= window.gameUI?.speedBar('on-map', () => render(grid));
+    const tens = [];
+    for (let a = 0; a < cards.length; a += 10) {
+      const end = Math.min(a + 10, cards.length), b = document.createElement('button');
+      b.type = 'button'; b.textContent = `${a + 1}–${end}`;
+      if (cards[a].classList.contains('lock')) b.classList.add('lock');
+      b.onclick = () => grid.scrollTo({ left: Math.max(0, centre(cards[a]) - 24), behavior: window.reducedEffects ? 'auto' : 'smooth' });
+      bar.append(b); tens.push(b);
+    }
+    if (speed) bar.append(speed);
+    const mark = () => { const x = grid.getBoundingClientRect().left + grid.clientWidth / 2; let k = 0; tens.forEach((_, n) => { if (cards[n * 10].getBoundingClientRect().left <= x) k = n; }); tens.forEach((b, n) => b.classList.toggle('on', n === k)); };
+    grid.onscroll = mark; requestAnimationFrame(mark);
+  }
+
   function render(grid) {
+    const keep = grid.childElementCount && $('stageSelect').style.display === 'flex' ? grid.scrollLeft : null;   // a speed change stays where you are
     grid.innerHTML = ''; grid.className = 'world-map';
     let coins = document.getElementById('stagecoins');
     if (!coins) { coins = document.createElement('div'); coins.id = 'stagecoins'; document.getElementById('stageprogress')?.after(coins); }
     coins.innerHTML = `<img src="Asset/cosmo-coin.png" alt=""> <span>${totalCoins().toLocaleString()}</span>`; coins.setAttribute('aria-label', '所持コイン ' + totalCoins());
     const next = Array.from({ length: NSTAGE }, (_, i) => i).find(i => unlocked(i) && best(i) < 100);
     let group = null, groupWorld = null, nextCard = null;
+    const cards = [];
     for (let i = 0; i < NSTAGE; i++) {
-      const w = worldOf(i), open = unlocked(i), done = best(i) >= 100;
-      if (w !== groupWorld || i === NSTAGE - 1) {
+      const w = worldOf(i), open = unlocked(i), done = best(i) >= 100, mode = speedMode, score = hiScore(i, mode);
+      if (w !== groupWorld || i === NSTAGE - 1 || i % 10 === 0) {
         groupWorld = w;
         group = document.createElement('section'); group.className = 'wm-group'; group.style.setProperty('--wc', ACCENT[w] || '#5fe8ff');
         const h = document.createElement('h3');
-        h.textContent = i === NSTAGE - 1 ? 'オーラス' : (STAGES[i].world || 'Rhythm Dash');
+        h.textContent = i === NSTAGE - 1 ? 'オーラス' : lessonOf(i) ? 'はじめてのリズム（チュートリアル）' : (STAGES[i].world || 'Rhythm Dash');
         const cards = document.createElement('div'); cards.className = 'wm-cards';
         group.append(h, cards); grid.append(group);
       }
@@ -81,10 +103,10 @@
       const info = document.createElement('div'); info.className = 'wm-info';
       const g = gimmicks(i).map(k => LABEL[k]);
       info.innerHTML = `<span class="wm-no">${i + 1}</span><span class="wm-g">${STAGES[i].title || g.join('・')}</span>` +
-        `<span class="wm-best">${open ? (done && hiScore(i) ? 'BEST ' + hiScore(i).toLocaleString() : best(i) ? best(i) + '%' : 'NEW') : '未解放'}</span>`;
+        `<span class="wm-best">${open ? (done && score ? 'BEST ' + score.toLocaleString() : mode !== 'normal' && done ? mode.toUpperCase() + ' まだ' : best(i) ? best(i) + '%' : 'NEW') : '未解放'}</span>`;
       b.append(info);
       // Rank medal (same colours as the result card); an empty dashed one until the stage is cleared.
-      if (open) { const rank = done ? bestRank(i) : ''; const medal = document.createElement('span'); medal.className = 'wm-medal' + (rank ? ' rank-' + rank : ' empty'); medal.textContent = rank || '?'; medal.setAttribute('aria-hidden', 'true'); b.append(medal); if (rank) b.setAttribute('aria-label', `ステージ${i + 1}（ランク${rank}）`); }
+      if (open) { const rank = done ? bestRank(i, mode) : ''; const medal = document.createElement('span'); medal.className = 'wm-medal' + (rank ? ' rank-' + rank : ' empty'); medal.textContent = rank || '?'; medal.setAttribute('aria-hidden', 'true'); b.append(medal); if (rank) b.setAttribute('aria-label', `ステージ${i + 1}（ランク${rank}）`); }
       if (i === next) { const tag = document.createElement('span'); tag.className = 'wm-next'; tag.textContent = 'NEXT'; b.append(tag); nextCard = b; }
       if (done) {   // cleared: its song can be heard here
         const ear = document.createElement('span');
@@ -96,10 +118,12 @@
         b.append(ear);
       }
       b.onclick = open ? () => { stopListening(); window.fromStageSelect = true; selectStage(i); } : () => toast('前のステージを60%進めると解放');
-      group.querySelector('.wm-cards').append(b);
+      group.querySelector('.wm-cards').append(b); cards.push(b);
     }
+    jumpBar(grid, cards);
     // Bring the next stage into view when the screen opens.
-    if (nextCard) requestAnimationFrame(() => { const r = nextCard.offsetLeft - grid.clientWidth / 2 + nextCard.clientWidth / 2; grid.scrollLeft = Math.max(0, r); });
+    if (keep !== null) grid.scrollLeft = keep;
+    else if (nextCard) requestAnimationFrame(() => { const r = nextCard.offsetLeft - grid.clientWidth / 2 + nextCard.clientWidth / 2; grid.scrollLeft = Math.max(0, r); });
   }
   // ---------- Listening (♪) ----------
   let playing = null;   // { i, el }

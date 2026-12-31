@@ -15,7 +15,7 @@
    - stairs  (Cosmii Sudoku)    a staircase builds itself step by step on the beat;
                                 hop up and down it, one step per beat (dots show
                                 the step's height)
-   - prize   (Cosmii Catch A)   the crane drops prizes; a shadow shows where one
+   - prize   (Cosmii Catch A)   shooting stars fall; a shadow shows where one
                                 lands a beat later; then jump it like any obstacle
    - arm     (Cosmii Catch B)   a crane arm hangs over a row of spikes; tap at the
                                 top of the jump (or keep holding) to be carried
@@ -34,8 +34,29 @@
                                 section that covers one moves it to a free stretch.
                                 flip: n asks for at least n zones (early stages,
                                 whose core chart has none)
-   - mogu    (Mogu Mogu Panic)  a mouth chases you: each MISS brings it closer,
-                                PERFECT/GREAT push it back, the third catch is out
+   - dash    (any world)        a glowing arrow floor: the course flies by 1.4-1.5x
+                                faster for a few seconds; the beat, the taps and the
+                                jumps do not change (runDX in index.html)
+   - slow    (any world)        the opposite: a sticky blue floor, 0.65x for a few
+                                seconds; the eye says wait, the song says tap
+   - wind    (any world)        an updraft: a tap in it is one long floating jump that
+                                lands on a later beat, over a wide bed of spikes
+   - stop    (any world)        the road halts dead, the song plays on: three lamps count the
+                                beats, the tap on the fourth launches a long, fast leap
+                                over a bed of spikes (bend in index.html)
+   - shock   (any world)        an electric floor charges up (blue, yellow, orange) and goes
+                                live just after every second beat: be in the air then
+   - heavy   (any world)        the opposite of wind: a purple floor where a jump is low and
+                                short, so small bumps come in quick threes (half a beat apart,
+                                or a beat on fast songs)
+   - tilt    (a whole course)   the road leans every few beats: 0.75x up the hills, 1.4x down
+                                them; a sign shows the next slope. Physics stay level: only
+                                the picture is rotated around Cosmii's feet
+   - groove  (a whole course)   every well-timed tap speeds the course up, level by level
+                                (1x .. 1.6x); a miss or a hit drops it back to 1x and never
+                                ends the run. The beat stays the same throughout
+   - mogu    (Mogu Mogu Panic)  MOGU runs behind you; it lifts a star (a ring fills), throws
+                                it a beat later, and a beat after that you jump it (red note)
    - dark    (Cosmii Arcade)    blackout: obstacles flash into view on the beat
    - route   (any world)         the road splits: a long-press jump lands on the
                                 upper ledges (more coins), a tap stays below
@@ -66,12 +87,16 @@
   };
   // title: the stage's name, one word.
   const PLAN = {
-    1:  { world: 'dash',   title: 'スタートダッシュ' },
-    2:  { world: 'dash',   title: 'ホップステップ',   g: { route: 1, mid: 1, midAt: [0.62] }, hint: '長押しで上の道・跳んで中段の道へ' },
-    3:  { world: 'dash',   title: 'クラゲの夜',       g: { jelly: 0.8 } },
-    4:  { world: 'dash',   title: 'ハイジャンプ',     g: { pad: 2, flip: 1 }, hint: 'ジャンプ台は跳ばずに乗ろう' },
-    5:  { world: 'rescue', title: 'そらのレスキュー', bgm: 'Asset/world-bgm/rescue-normal.mp3', length: 24, g: { ring: 0.9, mid: 1 } },
-    6:  { world: 'rescue', title: 'さかさまのそら',   g: { ring: 0.3, cake: 0.95, cakeHigh: true }, hint: '頭の高さのケーキはくぐろう' },
+    // 1-5: the tutorial stages. One new thing each, slow, far apart, and a hit never
+    // ends the run. lesson: { teach, first (s), gaps (s, repeated), seq (repeated) };
+    // 'orb' = a spike with an orb at the top of the jump over it.
+    1:  { world: 'dash',   title: 'はじめてのジャンプ', speed: 300, hint: 'タップでジャンプ！ ぶつかっても大丈夫', g: { lesson: { teach: 'tap', first: 3, gaps: [2.4], seq: ['spike'] } } },
+    2:  { world: 'dash',   title: 'リズムにのって',     speed: 310, hint: '輪が ♪ に重なる瞬間にタップ', g: { lesson: { teach: 'beat', first: 3, gaps: [1.5, 1.5, 2.5], seq: ['spike', 'spike', 'block'] } } },
+    3:  { world: 'dash',   title: 'ながおしジャンプ',   speed: 320, hint: '長押しで高くジャンプ', g: { lesson: { teach: 'hold', first: 3.2, gaps: [2.6], seq: ['tower'] } } },
+    4:  { world: 'dash',   title: 'くうちゅうジャンプ', speed: 320, hint: 'ジャンプ中に光る輪でもう一回タップ', g: { lesson: { teach: 'orb', first: 3.2, gaps: [3], seq: ['orb'] } } },
+    5:  { world: 'dash',   title: 'そつぎょうラン',     speed: 330, hint: 'タップ・長押し・空中ジャンプのおさらい', g: { lesson: { teach: 'all', first: 3, gaps: [2, 2, 2.2], seq: ['spike', 'block', 'tower', 'spike', 'orb', 'tower', 'spike', 'orb'] } } },
+    // The first real stage: one gimmick (rings), short and slow, no other surprise.
+    6:  { world: 'rescue', title: 'そらのレスキュー', bgm: 'Asset/world-bgm/rescue-normal.mp3', length: 24, seed: 5, diff: 4 / 19, speed: 380, g: { ring: 0.9 } },
     7:  { world: 'cannon', title: 'ドッカン大砲',     g: { cannon: [['blue', 'blue', 'gold'], ['blue', 'blue', 'gold']] } },
     8:  { world: 'cannon', title: '大砲リレー',       g: { cannon: [['blue', 'blue', 'blue', 'blue', 'gold']] }, hint: '大砲が次を向いたらタップ！ 大砲から大砲へ' },
     9:  { world: 'roll',   title: 'ころころコスミー', g: { ball: 0.9, mid: 1 }, hint: 'コスミーごとに転がり方がちがう！' },
@@ -80,24 +105,54 @@
     12: { world: 'sudoku', title: 'てっぺんへ',       g: { stairs: 3, stairsAt: [0.3, 0.55, 0.8], lift: 1, liftAt: [0.1] }, hint: '階段と上下する足場をリズムで' },
     13: { world: 'catch',  title: '月夜のキャッチ',   g: { prize: 0.9, mid: 2 } },
     14: { world: 'catch',  title: 'アームにつかまれ', g: { arm: 4, prize: 0.4 }, hint: 'アームをつかんでトゲを越えよう' },
-    15: { world: 'mogu',   title: 'パクパク',         g: { mogu: true, moguStart: 1.0, route: 4, mid: 2 }, hint: '「ガブッ」の拍で跳んでかわせ！' },
-    16: { world: 'mogu',   title: 'もぐもぐパニック', g: { mogu: true, moguStart: 1.8, biteAll: true, cake: 0.7 }, hint: 'すぐ後ろにMOGU！ ガブッの拍で跳べ' },
+    15: { world: 'mogu',   title: 'パクパク',         g: { mogu: true, moguStart: 1.0, route: 4, mid: 2 }, hint: 'MOGUの星が足もとに来たらジャンプ！' },
+    16: { world: 'mogu',   title: 'もぐもぐパニック', g: { mogu: true, moguStart: 1.8, biteAll: true, cake: 0.7 }, hint: 'MOGUが星をどんどん投げてくる！' },
     17: { world: 'match',  title: 'ブロックマッチ',   g: { match: 6 } },
     18: { world: 'match',  title: 'トリプルマッチ',   g: { match: 8 } },
     19: { world: 'arcade', title: 'ブラックアウト',   g: { dark: 0.6, darkN: 5, mid: 3 } },
-    20: { world: 'dash',   title: 'オーラス',         g: { cannon: [['blue', 'blue', 'gold']], cannonAt: [0.47], pad: 2, padAt: [0.07, 0.88], stairs: 2, stairsAt: [0.15, 0.6], match: 2, matchAt: [0.25, 0.7], arm: 2, armAt: [0.34, 0.78], mid: 2, midAt: [0.41, 0.53], ring: 0.35, ball: 0.35, jelly: 0.35, prize: 0.35, dark: 0.25, darkN: 3 }, hint: 'オーラス！ 全部のせ' },
+    20: { world: 'dash',   title: 'ごちゃまぜパーティー', g: { cannon: [['blue', 'blue', 'gold']], cannonAt: [0.47], pad: 2, padAt: [0.07, 0.88], stairs: 2, stairsAt: [0.15, 0.6], match: 2, matchAt: [0.25, 0.7], arm: 2, armAt: [0.34, 0.78], mid: 2, midAt: [0.41, 0.53], ring: 0.35, ball: 0.35, jelly: 0.35, prize: 0.35, dark: 0.25, darkN: 3 }, hint: '前半のしめくくり！ 全部のせ' },
+    // ---------- 21-29: one more lap, one stage per world, each with a second idea; 30: the finale ----------
+    // Dash floors come in slowly: 21 (two easy ones), 27 (with MOGU behind you), 30.
+    // Slow floors: 22 (the first), 30. Shock floors: 26 (the first), 30. Updrafts: 23 (the first), 25, 29, 30. Full stops: 25, 30. Heavy floors: 29
+    // (right after the updrafts; its song leaves 0.29s between the quick taps), 30.
+    21: { world: 'dash',   title: 'ダッシュロード',   bgm: 'Asset/bgm3.mp3', length: 50, g: { dash: 2, dashAt: [0.25, 0.7], dashBoost: 0.4, dashLen: 4.5, pad: 1, padAt: [0.5] }, hint: 'ひかる床で、ビュン！とはやくなる' },
+    22: { world: 'rescue', title: 'さかさまのそら',   sunset: true, bgm: 'Asset/bgm2.mp3', length: 50, g: { slow: 2, slowAt: [0.2, 0.75], ring: 0.3, cake: 0.95, cakeHigh: true, flip: 1 }, hint: 'とろ〜ん床でも、タップは曲のリズムで' },
+    23: { world: 'cannon', title: '三連リレー',       bgm: 'Asset/bgm4.mp3', length: 80, g: { cannon: [['blue', 'blue', 'gold'], ['blue', 'blue', 'gold'], ['blue', 'blue', 'blue', 'gold']], cannonAt: [0.07, 0.4, 0.74], wind: 2, windAt: [0.24, 0.57] }, hint: '風の中でタップすると、ふわ〜っと長くとべる' },
+    // A whole course of its own: the road leans, slow up the hills and fast down them.
+    24: { world: 'roll',   title: 'ぐらぐらロード',   bgm: 'Asset/bgm2.mp3', length: 68, g: { tilt: true, ball: 0.35, jellySprinkle: false }, hint: 'のぼりはゆっくり、くだりはビューン！' },
+    25: { world: 'sudoku', title: 'マスめのてっぺん', bgm: 'Asset/bgm2.mp3', length: 78, g: { stairs: 3, stairsAt: [0.08, 0.42, 0.74], stop: 2, stopAt: [0.26, 0.88], wind: 1, windAt: [0.58] }, hint: 'ピタッととまったら、3つ数えてタップ！' },
+    26: { world: 'catch',  title: 'クレーンわたり',   length: 76, g: { arm: 4, armAt: [0.12, 0.36, 0.6, 0.84], shock: 2, shockAt: [0.23, 0.69], prize: 0.6, pad: 1, padAt: [0.93] }, hint: 'でんきの床は、ビリッと光る瞬間にジャンプ！' },
+    27: { world: 'mogu',   title: 'もぐもぐチェイス', length: 84, g: { mogu: true, moguStart: 1.6, biteAll: true, route: 2, routeAt: [0.12, 0.6], dash: 2, dashAt: [0.36, 0.84], ball: 0.4 }, hint: 'MOGUから、ダッシュ床でにげろ！' },
+    // A whole course of its own: the better you hit, the faster it goes. No game over.
+    28: { world: 'match',  title: 'ノリノリロード',   length: 78, diff: 0.7, speed: 440, g: { groove: true, jellySprinkle: false }, hint: 'ぴったりタップで、どんどん はやくなる！' },
+    29: { world: 'arcade', title: 'まっくらコースター', bgm: 'Asset/world-bgm/sudoku-long.mp3', length: 96, g: { dark: 0.45, darkN: 4, cannon: [['blue', 'blue', 'gold'], ['blue', 'blue', 'gold']], cannonAt: [0.2, 0.7], wind: 2, windAt: [0.06, 0.45], heavy: 2, heavyAt: [0.14, 0.53] }, hint: '風でふわっ、むらさきの床で ズシッ！' },
+    30: { world: 'dash',   title: 'オーラス',         bgm: 'Asset/bgm3.mp3', g: { cannon: [['blue', 'blue', 'gold'], ['blue', 'blue', 'blue', 'gold']], cannonAt: [0.2, 0.72], pad: 3, padAt: [0.04, 0.38, 0.93], stairs: 2, stairsAt: [0.1, 0.55], match: 2, matchAt: [0.29, 0.81], arm: 2, armAt: [0.45, 0.65], route: 1, routeAt: [0.49], dash: 1, dashAt: [0.87], slow: 1, slowAt: [0.5], wind: 1, windAt: [0.62], stop: 1, stopAt: [0.34], heavy: 1, heavyAt: [0.9], shock: 1, shockAt: [0.95], ring: 0.35, ball: 0.35, jelly: 0.35, prize: 0.35, dark: 0.18, darkN: 3, flip: 1 }, hint: 'オーラス！ 全部のせ' },
   };
 
+  const STOP_H = B * 2.7;   // the launch out of a full stop: how high it flies
+
+  const HEAVY_T = 0.25, HEAVY_H = B * 1.15;   // a jump on a heavy floor: how long, how high
+
+  const SHOCK_ON = 0.13, SHOCK_OFF = 0.3;   // the floor is live this long after a beat (s)
+
   const HINTS = {
+    shock: 'でんきの床は、ビリッと光る瞬間にジャンプ！',
+    heavy: 'むらさきの床は、トン！トン！トン！と 細かくジャンプ',
+    tilt: 'のぼりはゆっくり、くだりはビューン！',
+    stop: 'ピタッととまったら、3つ数えてタップ！',
+    groove: 'ぴったりタップで、どんどん はやくなる！',
+    wind: '風の中でタップすると、ふわ〜っと長くとべる',
+    slow: 'とろ〜ん床でも、タップは曲のリズムで',
+    dash: 'ひかる床で、ビュン！とはやくなる',
     pad: 'ジャンプ台は跳ばずに乗ろう',
     jelly: '沈んだクラゲは跳ぶ・浮いたらくぐる',
     ring: '浮き輪の真ん中をくぐろう',
     cannon: '大砲が次の大砲を向いた瞬間にタップ！',
     ball: 'コスミーが転がってきたら跳ぼう',
     stairs: '階段をリズムで登ろう',
-    prize: '影の場所に景品が落ちる',
+    prize: '影の場所に 流れ星が落ちてくる',
     arm: 'ジャンプの頂点でアームをつかもう',
-    mogu: '「ガブッ」の拍で跳んでかわそう',
+    mogu: 'MOGUの星が足もとに来たらジャンプ',
     match: '?ブロック3つで扉が開く',
     dark: '光った瞬間をよく見よう',
     route: '長押しジャンプで上の道へ',
@@ -112,9 +167,9 @@
     s.world = w.name; s.title = plan.title || '';
     const bgm = plan.bgm || w.bgm;
     if (bgm && window.AUDIO_TRACKS?.[bgm]) s.file = bgm;
-    if (plan.length) s.length = plan.length;
+    for (const k of ['length', 'speed', 'diff', 'seed']) if (plan[k] !== undefined) s[k] = plan[k];
     if (!plan.g) continue;
-    s.gimmick = { sabi: true, ...plan.g };
+    s.gimmick = plan.g.lesson ? { ...plan.g } : { sabi: true, ...plan.g };
     s.hint = plan.hint || HINTS[Object.keys(plan.g).find(k => HINTS[k])];
   }
 
@@ -124,13 +179,14 @@
   const MID_TOP = GROUND - B * 1.7;                                // the middle road: one jump up from the floor
   const topOf = ob => ob.top ?? TIER_TOP[ob.lvl];
   const ease = f => f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f);
-  const xAt = time => player.x + B / 2 + (time - songPos) * SPEED;
+  const xAt = time => player.x + B / 2 + runDX(time);
   function periodOf(bts) {
     const d = [];
     for (let i = 1; i < bts.length; i++) { const v = bts[i].t - bts[i - 1].t; if (v > 0.25 && v < 1) d.push(v); }
     d.sort((a, b) => a - b);
     return d[Math.floor(d.length / 2)] || 0.5;
   }
+  const WIND_H = B * 3.4;   // how high an updraft carries a jump
   let run = { p: 0.5, dark: [], sections: [], g: {} };
 
   // ---------- Obstacle rows ----------
@@ -478,41 +534,60 @@
 
   // Catch A: a prize the crane drops. It lands one beat before the player
   // reaches it (so it is on the floor well ahead), with a shadow a beat earlier.
+  // A shooting star with a cross little face (it is no pick-up): drawn once per size.
+  const starBakes = new Map();
+  function fallenStar(size) {
+    const k = typeof SC === 'number' && SC > 0 ? SC : 1, key = size + ':' + k, hit = starBakes.get(key); if (hit) return hit;
+    const c = document.createElement('canvas'); c.width = c.height = Math.ceil(size * k);
+    const g = c.getContext('2d'); g.scale(c.width / 100, c.height / 100); g.translate(50, 53); g.lineJoin = 'round'; g.lineCap = 'round';
+    const star = r => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.58 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); };
+    star(37); g.lineWidth = 21; g.strokeStyle = '#4a2038'; g.stroke();                        // dark rim, round tips
+    const gr = g.createLinearGradient(0, -44, 0, 40); gr.addColorStop(0, '#fff08a'); gr.addColorStop(0.55, '#ffc72e'); gr.addColorStop(1, '#ff8a2e');
+    star(37); g.lineWidth = 11; g.strokeStyle = gr; g.stroke(); g.fillStyle = gr; g.fill();
+    g.fillStyle = '#ffffffb0'; g.beginPath(); g.ellipse(-9, -27, 4, 9, 0.35, 0, 6.283); g.fill();
+    g.fillStyle = '#4a2038'; for (const x of [-11, 11]) { g.beginPath(); g.ellipse(x, 1, 4.6, 6.4, 0, 0, 6.283); g.fill(); }
+    g.fillStyle = '#ffffff'; for (const x of [-9.4, 12.6]) { g.beginPath(); g.arc(x, -1.2, 1.8, 0, 6.283); g.fill(); }
+    g.strokeStyle = '#4a2038'; g.lineWidth = 4; g.beginPath(); g.moveTo(-18, -11); g.lineTo(-7, -7); g.moveTo(18, -11); g.lineTo(7, -7); g.stroke();
+    g.lineWidth = 3.4; g.beginPath(); g.arc(0, 15, 5, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    g.fillStyle = '#ff6f6f90'; for (const x of [-20, 20]) { g.beginPath(); g.ellipse(x, 10, 5, 3.2, 0, 0, 6.283); g.fill(); }
+    starBakes.set(key, c); return c;
+  }
+  const STAR = B * 1.3;
   OBSTACLES.prize = {
     parts(cx) {
       return { spikes: [], blocks: [], hazards: [{ x: cx - B * 0.3, y: GROUND - B * 0.8, w: B * 0.6, h: B * 0.8 }], cx };
     },
     draw(g, ob, parts) {
-      // It falls from above the screen (gravity: slow, then fast), spinning a
-      // little, and lands with a squash and a puff one beat before you get there.
+      // It falls from above the screen (gravity: slow, then fast) with a tail of light,
+      // and lands with a squash and a puff one beat before you get there.
       const cx = parts.cx, land = ob.t - TAP_OFFSET - ob.p, drop = 0.45;
-      const rest = GROUND - B * 0.45;
+      const rest = GROUND - STAR * 0.46;
       if (songPos < land) {   // its shadow on the floor grows as it comes down
         const near = Math.max(0, Math.min(1, 1 - (land - songPos) / (ob.p * 1.5)));
-        g.fillStyle = `rgba(255,157,240,${0.15 + 0.55 * near})`;
-        g.beginPath(); g.ellipse(cx, GROUND + 2, B * 0.55 * (0.5 + 0.5 * near), 5, 0, 0, 6.283); g.fill();
+        g.fillStyle = `rgba(255,200,70,${0.2 + 0.6 * near})`;
+        g.beginPath(); g.ellipse(cx, GROUND + 2, B * 0.65 * (0.5 + 0.5 * near), 5, 0, 0, 6.283); g.fill();
       }
       if (songPos < land - drop) return;   // still above the screen
-      const u = Math.min(1, (songPos - (land - drop)) / drop), y = -B + (rest + B) * u * u;
-      const after = songPos - land, sq = after > 0 && after < 0.22 ? Math.sin(after / 0.22 * Math.PI) * 0.22 : 0;
-      if (after > 0 && after < 0.35) {   // landing puff
-        const a = 1 - after / 0.35; g.fillStyle = `rgba(255,255,255,${0.6 * a})`;
-        for (const sgn of [-1, 1]) { g.beginPath(); g.ellipse(cx + sgn * (B * 0.35 + after * 70), GROUND - 3, B * (0.18 + after * 0.5), B * 0.1, 0, 0, 6.283); g.fill(); }
+      const u = Math.min(1, (songPos - (land - drop)) / drop), y = -B + (rest + B) * u * u, calm = window.reducedEffects;
+      const after = songPos - land, sq = after > 0 && after < 0.22 ? Math.sin(after / 0.22 * Math.PI) * 0.24 : 0;
+      const tail = after < 0 ? 1 : Math.max(0, 1 - after / 0.18);
+      if (tail > 0 && !calm) {   // the tail, up and to the right where it came from
+        const len = B * (2.2 + 2.4 * u);
+        g.save(); g.translate(cx, Math.min(y, rest)); g.rotate(0.3);
+        for (const [w, c, l] of [[0.5, '255,138,46', 1], [0.32, '255,214,70', 0.85], [0.14, '255,255,255', 0.65]]) {
+          const gr = g.createLinearGradient(0, 0, 0, -len * l); gr.addColorStop(0, `rgba(${c},${0.85 * tail})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr;
+          g.beginPath(); g.moveTo(-B * w, 0); g.quadraticCurveTo(-B * w * 0.6, -len * l * 0.5, 0, -len * l); g.quadraticCurveTo(B * w * 0.6, -len * l * 0.5, B * w, 0); g.closePath(); g.fill();
+        }
+        g.restore();
       }
-      const cy = Math.min(y, rest), bottom = cy + B * 0.45;   // pivot at its foot
-      g.save(); g.translate(cx, bottom); g.rotate(u < 1 ? (1 - u) * 1.4 : 0); g.scale(1 + sq, 1 - sq);
-      const drew = window.worldSkins?.drawArt(g, 'catch', 'leek.png', -B * 0.4, -B * 0.9, B * 0.8, B * 0.9);
+      if (after > 0 && after < 0.4) {   // landing puff and sparks
+        const a = 1 - after / 0.4; g.fillStyle = `rgba(255,255,255,${0.6 * a})`;
+        for (const sgn of [-1, 1]) { g.beginPath(); g.ellipse(cx + sgn * (B * 0.5 + after * 70), GROUND - 3, B * (0.18 + after * 0.5), B * 0.1, 0, 0, 6.283); g.fill(); }
+        if (!calm) { g.fillStyle = `rgba(255,225,74,${a})`; for (let i = 0; i < 6; i++) { const an = Math.PI * (1.1 + i * 0.16), d = B * 0.6 + after * 130; g.beginPath(); g.arc(cx + Math.cos(an) * d, rest + Math.sin(an) * d, 3.4 * a, 0, 6.283); g.fill(); } }
+      }
+      g.save(); g.translate(cx, Math.min(y, rest) + STAR * 0.46); g.rotate(u < 1 && !calm ? (1 - u) * 1.8 : 0); g.scale(1 + sq, 1 - sq);   // pivot at its foot
+      g.drawImage(fallenStar(STAR), -STAR / 2, -STAR * 0.96, STAR, STAR);
       g.restore();
-      if (drew) return;
-      { const y = cy;   // fallback art (no image yet)
-      g.fillStyle = '#7df'; g.beginPath(); g.arc(cx, y, B * 0.45, 0, 6.283); g.fill();
-      g.fillStyle = '#ff9df0'; g.beginPath(); g.arc(cx, y, B * 0.45, Math.PI, 0); g.fill();
-      g.strokeStyle = '#4a2a3a'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, y, B * 0.45, 0, 6.283); g.stroke();
-      g.beginPath(); g.moveTo(cx - B * 0.45, y); g.lineTo(cx + B * 0.45, y); g.stroke();
-      g.fillStyle = '#ffffffaa'; g.beginPath(); g.arc(cx - 6, y - 7, 4, 0, 6.283); g.fill();
-      g.fillStyle = '#ffd94a'; g.beginPath();
-      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? 2.6 : 5.5; g.lineTo(cx + 4 + Math.cos(a) * rad, y + 8 + Math.sin(a) * rad); }
-      g.closePath(); g.fill(); }
     },
   };
 
@@ -538,6 +613,15 @@
       const first = Math.max(parts.x0, -B * 2), last = Math.min(parts.x1 - B, W + B);
       for (let x = parts.x0 + Math.max(0, Math.ceil((first - parts.x0) / B)) * B; x <= last; x += B) drawSpike({ x, y: GROUND - B, w: B, h: B, f: false }, hue);
     },
+  };
+  // A tap on a shock floor: only the mark in the road, the floor itself is the danger.
+  OBSTACLES.zap = { parts: () => ({ spikes: [], blocks: [] }), draw() {} };
+  // A small bump on a heavy floor, under the second half of the short jump: a late tap still has time.
+  // A tap near its beat clears it (ob.hop, see onJump): the short jump leaves no other margin.
+  OBSTACLES.bump = {
+    offset: (ob, d) => (d - TAP_OFFSET + 0.165) * SPEED,
+    parts: (cx, gy, f, ob) => ({ spikes: ob.hop ? [] : [{ x: cx - B * 0.32, y: GROUND - B * 0.6, w: B * 0.64, h: B * 0.6, f: false }], blocks: [], cx }),
+    draw(g, ob, parts, hue) { drawSpike({ x: parts.cx - B * 0.32, y: GROUND - B * 0.62, w: B * 0.64, h: B * 0.64, f: false }, hue); },
   };
   // Route split: one-way ledges (jump up through them, land from above).
   const LEDGE_TOP = GROUND - B * 2.4;
@@ -724,80 +808,42 @@
   // thick dark-purple outline, cream face with a brown edge, closed eyes, blush,
   // a yellow star and the sprout. The body is baked once per size and scale;
   // the feet, the reaching arm and the mouth move every frame.
-  const MG = { out: '#370730', rimB: '#02e8ff', rimF: '#f72fcd', hi: '#c6fb3c', mid: '#98e814', lo: '#56aa02',
-    face: '#fce9d4', faceLine: '#5c1f00', eye: '#471601', blush: '#fcb1c4', star: '#fdd602', starDeep: '#fdc204', starLine: '#5b2d11' };
   // MOGU: the green Cosmii seen from the side (face at the front, the usual
   // sleepy eyes). Its mouth opens inside the face ("あーん"); it never sticks out.
   const moguBakes = new Map();   // one bake per size: the chaser and the small one in the gauge
-  function bakeMoguBody(R) {
-    const sc = typeof SC === 'number' && SC > 0 ? SC : 1, key = R + '|' + sc;
-    const hit = moguBakes.get(key); if (hit) return hit;
-    const S = R * 3.4, c = document.createElement('canvas');
-    c.width = Math.ceil(S * sc); c.height = Math.ceil(S * sc);
-    const g = c.getContext('2d'); g.scale(sc, sc); g.translate(S / 2, S / 2 + R * 0.25);
-    const lw = R * 0.075;
-    // Sprout.
-    g.lineCap = 'round';
-    g.strokeStyle = MG.out; g.lineWidth = R * 0.15; g.beginPath(); g.moveTo(-R * 0.1, -R * 0.9); g.quadraticCurveTo(-R * 0.2, -R * 1.15, -R * 0.3, -R * 1.28); g.stroke();
-    g.strokeStyle = MG.mid; g.lineWidth = R * 0.07; g.stroke();
-    for (const [lx, ly, rot] of [[-R * 0.55, -R * 1.38, -0.5], [-R * 0.12, -R * 1.45, 0.35]]) {
-      g.save(); g.translate(lx, ly); g.rotate(rot);
-      const lg = g.createLinearGradient(0, -R * 0.15, 0, R * 0.15); lg.addColorStop(0, MG.hi); lg.addColorStop(1, MG.mid);
-      g.fillStyle = lg; g.beginPath(); g.ellipse(0, 0, R * 0.28, R * 0.15, 0, 0, 6.283); g.fill();
-      g.strokeStyle = MG.out; g.lineWidth = R * 0.06; g.stroke();
-      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-R * 0.06, -R * 0.05, R * 0.11, R * 0.04, -0.15, 0, 6.283); g.fill(); g.restore();
-    }
-    g.lineCap = 'butt';
-    // Hood.
-    const gr = g.createRadialGradient(-R * 0.35, -R * 0.45, R * 0.1, 0, 0, R * 1.1); gr.addColorStop(0, MG.hi); gr.addColorStop(0.55, MG.mid); gr.addColorStop(1, MG.lo);
-    g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, R * 1.05, R, 0, 0, 6.283); g.fill();
-    g.strokeStyle = MG.out; g.lineWidth = lw; g.stroke();
-    g.fillStyle = '#fff'; g.save(); g.translate(-R * 0.4, -R * 0.62); g.rotate(-0.55); g.beginPath(); g.ellipse(0, 0, R * 0.28, R * 0.1, 0, 0, 6.283); g.fill(); g.restore();
-    // Star on the side of the hood.
-    const sx = -R * 0.62, sy = -R * 0.25, sr = R * 0.24;
-    g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? sr * 0.48 : sr; g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.closePath();
-    g.fillStyle = MG.star; g.fill(); g.strokeStyle = MG.starLine; g.lineWidth = R * 0.045; g.lineJoin = 'round'; g.stroke();
-    // Face at the front (only its side shows), sleepy line eye and a blush.
-    const fx = R * 0.72, fy = R * 0.08, frx = R * 0.5, fry = R * 0.6;
-    g.save(); g.beginPath(); g.ellipse(0, 0, R * 1.05, R, 0, 0, 6.283); g.clip();
-    g.fillStyle = MG.face; g.beginPath(); g.ellipse(fx, fy, frx, fry, 0, 0, 6.283); g.fill();
-    g.strokeStyle = MG.faceLine; g.lineWidth = R * 0.06; g.stroke(); g.restore();
-    g.fillStyle = MG.blush; g.globalAlpha = 0.8; g.beginPath(); g.ellipse(R * 0.62, R * 0.32, R * 0.13, R * 0.08, 0, 0, 6.283); g.fill(); g.globalAlpha = 1;
-    g.strokeStyle = MG.eye; g.lineWidth = R * 0.07; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(R * 0.56, -R * 0.12); g.lineTo(R * 0.82, -R * 0.12); g.stroke(); g.lineCap = 'butt';
-    const bake = { R, sc, c, S, oy: S / 2 + R * 0.25, fx, fy, frx, fry };
+  // MOGU's picture (Asset/worlds/mogu/mogu.png, 576px): the body and each foot cut out once
+  // per size, so the feet can run and the mouth can open over the face.
+  function bakeMogu(R) {
+    const im = window.worldSkins?.art('mogu', 'mogu.png'); if (!im) return null;
+    const sc = typeof SC === 'number' && SC > 0 ? SC : 1, key = R + '|' + sc, hit = moguBakes.get(key); if (hit) return hit;
+    const k = R * 2.95 / 576, cut = (x, y, w, h) => {
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * k * sc)); c.height = Math.max(1, Math.ceil(h * k * sc));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, 0, 0, c.width, c.height); return { c, x, y, w, h };
+    };
+    const bake = { k, body: cut(0, 0, 576, 487), feet: [cut(180, 440, 118, 136), cut(298, 440, 96, 136)] };
     if (moguBakes.size > 8) moguBakes.clear();
     moguBakes.set(key, bake); return bake;
   }
-  // o: mouth 0 (shut) .. 1 (wide "あーん"); reach: 0..1 leaning in with both arms out.
-  function drawMoguSide(g, cx, cy, R, lunge, o, t, reach = 0) {
-    const b = bakeMoguBody(R);
-    g.save(); g.translate(cx + reach * R * 0.12, cy);
-    // Feet running on the road.
-    const step = Math.sin(t * 18) * R * 0.14;
-    g.fillStyle = MG.lo; g.strokeStyle = MG.out; g.lineWidth = R * 0.06;
-    for (const [fx, ph] of [[-0.35, 1], [0.2, -1]]) { g.beginPath(); g.ellipse(R * fx + step * ph, R * 0.95, R * 0.24, R * 0.13, 0, 0, 6.283); g.fill(); g.stroke(); }
-    g.drawImage(b.c, -b.S / 2, -b.oy, b.S, b.S);
-    // Mouth, inside the face.
-    const mx = R * 0.84, my = R * 0.34;
-    if (o < 0.1) {
-      g.strokeStyle = MG.faceLine; g.lineWidth = R * 0.05; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(mx - R * 0.14, my); g.quadraticCurveTo(mx - R * 0.05, my + R * 0.06, mx + R * 0.06, my - R * 0.01); g.stroke(); g.lineCap = 'butt';
-    } else {
-      const w = R * (0.1 + 0.18 * o), h = R * (0.06 + 0.22 * o);
-      g.fillStyle = '#7a1424'; g.beginPath(); g.ellipse(mx - R * 0.02, my, w, h, 0, 0, 6.283); g.fill();
-      g.save(); g.clip(); g.fillStyle = '#ff8fa3'; g.beginPath(); g.ellipse(mx - R * 0.02, my + h * 0.6, w * 0.75, h * 0.45, 0, 0, 6.283); g.fill();
-      g.fillStyle = '#ffffff'; g.fillRect(mx - w * 0.55, my - h * 1.0, w * 0.5, h * 0.32); g.restore();
-      g.strokeStyle = MG.faceLine; g.lineWidth = R * 0.05; g.beginPath(); g.ellipse(mx - R * 0.02, my, w, h, 0, 0, 6.283); g.stroke();
+  // R: half the body's width; (cx, cy) its middle, the feet at cy + 1.02 R. o: how far the mouth is open (0..1.5).
+  function drawMogu(g, cx, cy, R, o, run) {
+    const b = bakeMogu(R); if (!b) { g.fillStyle = '#8fdc2e'; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.fill(); return; }
+    g.save(); g.translate(cx, cy + R * 1.02); g.scale(b.k, b.k); g.translate(-280, -567);   // from here in the picture's own pixels
+    b.feet.forEach((f, i) => { const a = songPos * 17 + i * Math.PI, lift = run ? Math.max(0, Math.sin(a)) * 26 : 0, dx = run ? Math.cos(a) * 20 : 0; g.drawImage(f.c, f.x + dx, f.y - lift, f.w, f.h); });
+    g.drawImage(b.body.c, 0, 0, 576, 487);
+    const q = Math.min(1, Math.max(0, (o - 0.2) / 1.2));
+    if (q > 0.02) {   // あーん: the eyes and cheeks go up, the mouth fills the face
+      const up = 52 * Math.min(1, q * 1.6);
+      let gr = g.createLinearGradient(0, 240, 0, 430); gr.addColorStop(0, '#fdf0e6'); gr.addColorStop(0.55, '#fbe3d2'); gr.addColorStop(1, '#f3cfb4');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(312, 336, 127, 90, 0, 0, 6.283); g.fill();
+      g.save(); g.clip(); g.fillStyle = 'rgba(255,150,165,.72)'; for (const x of [216, 418]) { g.beginPath(); g.ellipse(x, 382 - up, 30, 29, 0, 0, 6.283); g.fill(); } g.restore();
+      g.strokeStyle = '#3a1512'; g.lineWidth = 17; g.lineCap = 'round'; const tilt = 7 * q;
+      g.beginPath(); g.moveTo(219, 337 - up + tilt); g.lineTo(285, 337 - up - tilt); g.moveTo(371, 337 - up - tilt); g.lineTo(424, 337 - up + tilt); g.stroke(); g.lineCap = 'butt';
+      const w = 16 + 84 * q, h = 9 + 57 * q, y = 364 + 6 * q;
+      g.save(); g.beginPath(); g.ellipse(316, y, w, h, 0, 0, 6.283); gr = g.createLinearGradient(0, y - h, 0, y + h); gr.addColorStop(0, '#2c0508'); gr.addColorStop(0.55, '#7a1220'); gr.addColorStop(1, '#c2303f'); g.fillStyle = gr; g.fill();
+      g.clip(); g.fillStyle = '#ff7f92'; g.beginPath(); g.ellipse(316, y + h * 0.92, w * 0.68, h * 0.5, 0, 0, 6.283); g.fill(); g.restore();
     }
-    // Arms: at the sides while running, both reaching forward for a bite.
-    g.fillStyle = MG.mid; g.strokeStyle = MG.out; g.lineWidth = R * 0.06;
-    const arms = reach > 0 ? [[R * (0.95 + 0.2 * reach), R * (0.55 - 0.1 * reach), -0.6 * reach - 0.1], [R * (0.75 + 0.15 * reach), R * 0.72, 0.3]]
-      : [[R * 0.88 + lunge * R * 0.1, R * 0.55, -0.2], [R * 0.68, R * 0.72, 0.3]];
-    for (const [ax, ay, rot] of arms) { g.save(); g.translate(ax, ay); g.rotate(rot); g.beginPath(); g.ellipse(0, 0, R * 0.24, R * 0.13, 0, 0, 6.283); g.fill(); g.stroke(); g.restore(); }
     g.restore();
   }
-
 
   // 3Match: "?" blocks floating over the road (one-way: you pass through them
   // from below and the sides, and land on them from above). Landing switches a
@@ -914,7 +960,34 @@
   }
 
   // ---------- Chart building ----------
+  // Tutorial stages: a hand-made course on the song's beats instead of the core
+  // chart. Coins draw the jump to make: a plain arc, a high one, a double one.
+  // Its tall block stands a little further on than a tower: a long press started
+  // 0.1s late still clears it, a short tap does not.
+  OBSTACLES.lessontower = { highCoin: true, parts: OBSTACLES.tower.parts, offset: (ob, d) => (d + 0.07) * SPEED };
+  function buildLesson(built, ctx) {
+    const L = ctx.gimmick.lesson, notes = [];
+    for (const { t } of ctx.beats) {
+      const n = notes.length, due = n ? notes[n - 1].tap + L.gaps[(n - 1) % L.gaps.length] - 0.12 : L.first;
+      if (t >= due && t < ctx.duration - 2) notes.push({ tap: t, kind: L.seq[n % L.seq.length] });
+    }
+    built.obs = notes.map(({ tap, kind }) => ({ t: tap + TAP_OFFSET, type: kind === 'orb' ? 'spike' : kind === 'tower' ? 'lessontower' : kind, teach: kind === 'orb' ? 'orb' : kind === 'tower' ? 'hold' : 'tap' }));
+    built.coins = []; built.orbs = []; built.zones = [];
+    const at = (t, h) => built.coins.push({ t, y: GROUND - B / 2 - h });
+    for (const o of built.obs) {
+      if (o.teach === 'orb') {
+        built.orbs.push({ t: o.t, y: GROUND - B / 2 - JUMP_H });
+        at(o.t + 0.12, JUMP_H * 1.55); at(o.t + 0.24, JUMP_H * 1.75); at(o.t + 0.36, JUMP_H * 1.55);
+      } else if (o.teach === 'hold') { at(o.t - 0.08, JUMP_H * 1.3); at(o.t + 0.06, JUMP_H * 1.4); at(o.t + 0.2, JUMP_H * 1.25); }
+      else { at(o.t - 0.13, JUMP_H * 0.75); at(o.t, JUMP_H); at(o.t + 0.13, JUMP_H * 0.75); }
+    }
+    // One coin on the road between two jumps: something to run for.
+    for (let i = 0; i + 1 < built.obs.length; i++) at((built.obs[i].t + built.obs[i + 1].t) / 2 + 0.1, 0);
+    built.coins.sort((a, c) => a.t - c.t);
+    Object.assign(built, { sections: [], dark: [], bites: [], sabi: null, p: periodOf(ctx.beats) });
+  }
   function build(built, ctx) {
+    if (ctx.gimmick?.lesson) return buildLesson(built, ctx);
     const gm = ctx.gimmick || {}, p = periodOf(ctx.beats), rng = mulberry32(ctx.seed * 7919 + 13);
     const taps = ctx.beats.map(b => b.t).filter(t => t > 2 && t < ctx.duration - 2);
     const inZone = t => built.zones.some(z => t >= z.start - 0.5 && t <= z.end + 0.5);
@@ -924,6 +997,10 @@
       built.obs = built.obs.filter(o => o.t < a || o.t > b);
       built.coins = built.coins.filter(c => c.t < a || c.t > b);
       built.orbs = built.orbs.filter(o => o.t < a || o.t > b);
+      dropZones(a, b);
+      reserved.push([a, b]);
+    };
+    const dropZones = (a, b) => {
       for (const z of built.zones) {
         if (z.end < a - 0.5 || z.start > b + 0.5) continue;
         // Collectables in a removed flip zone were mirrored to the ceiling: put them back.
@@ -931,14 +1008,13 @@
         for (const o of built.orbs) if (o.t >= z.start && o.t < z.end) o.y = DH - o.y;
       }
       built.zones = built.zones.filter(z => z.end < a - 0.5 || z.start > b + 0.5);
-      reserved.push([a, b]);
     };
     const beatAfter = t => taps.find(x => x >= t);
     // Where n sections go: the hand-picked spots for a few, evenly over the
     // song for more (long songs get the gimmick all the way through).
     const spots = (n, preset) => n <= preset.length ? preset.slice(0, n)
       : Array.from({ length: n }, (_, i) => 0.1 + 0.8 * (i + 0.5) / n);
-    const wantZones = Math.max(built.zones.length, gm.flip || 0);
+    const wantZones = gm.groove || gm.tilt ? 0 : Math.max(built.zones.length, gm.flip || 0);
     built.sections = [];
     // Sections first (they clear their stretch), then conversions, then darkness.
     if (gm.cannon) {
@@ -1015,7 +1091,7 @@
     const free = (from, to) => !(to > ctx.duration - 1.5 || reserved.some(([a, c]) => from < c && to > a));
     if (gm.route) {
       const n = 6;
-      for (const frac of spots(gm.route, [0.3, 0.62]).map(f => gm.lift ? f + 0.12 : f)) {
+      for (const frac of gm.routeAt || spots(gm.route, [0.3, 0.62]).map(f => gm.lift ? f + 0.12 : f)) {
         const b = sectionBeats(frac, n); if (!b) continue;
         const from = b[0] - 0.9, to = b[n] + TAP_OFFSET + 0.9;
         if (!free(from, to)) continue;
@@ -1151,6 +1227,147 @@
       }
     }
     built.obs.sort((a, c) => a.t - c.t);
+    // Updrafts: islands on the beat with spikes between them, too far apart for a plain
+    // jump. In the wind every jump has the same long arc (hop.air), whatever the press.
+    built.wind = [];
+    if (gm.wind) {
+      const n = gm.windHops || 3, nb = Math.max(2, Math.ceil(1.3 / p)), tries = Array.from({ length: 19 }, (_, k) => 0.05 + k * 0.05);
+      for (const frac of (gm.windAt || spots(gm.wind, [0.3, 0.7]))) {
+        for (const f of [frac, ...tries.slice().sort((a, b) => Math.abs(a - frac) - Math.abs(b - frac))]) {
+          const b0 = beatAfter(ctx.duration * f); if (b0 === undefined || b0 < 4) continue;
+          const i0 = taps.indexOf(b0), b = Array.from({ length: n + 1 }, (_, k) => taps[i0 + k * nb]);
+          if (b.includes(undefined)) continue;
+          const from = b0 - 1.0, to = b[n] + 0.6;
+          if (!free(from, to)) continue;
+          clear(from, to);
+          const hops = [];
+          for (let k = 0; k < n; k++) {
+            const air = b[k + 1] - b[k] - 0.24, land = b[k] + air;   // down a little before the next tap
+            hops.push({ t: b[k], air });
+            built.obs.push({ t: b[k] + TAP_OFFSET, type: 'step', k, wind: true });
+            const s0 = b[k] + 0.3, s1 = land - 0.26;
+            built.obs.push({ t: (s0 + s1) / 2, span: (s1 - s0) / 2, type: 'spikebed', from: s0, to: s1, free: true });
+            for (let c = 1; c < 7; c++) { const u = c / 7; built.coins.push({ t: b[k] + air * u, y: GROUND - B / 2 - WIND_H * 4 * u * (1 - u), risky: c === 3 && k === n - 1 }); }
+          }
+          built.wind.push({ start: b0 - 0.5, end: b[n] - 0.05, hops });
+          built.sections.push({ kind: 'wind', from, to });
+          break;
+        }
+      }
+      built.obs.sort((a, c) => a.t - c.t);
+    }
+    // Shock floors: nothing on them, live on every second beat (every beat of a slow song).
+    built.shock = [];
+    if (gm.shock) {
+      const m = p >= JUMP_T + 0.12 ? 1 : 2, n = 6, tries = Array.from({ length: 91 }, (_, k) => 0.05 + k * 0.01);
+      for (const frac of (gm.shockAt || spots(gm.shock, [0.3, 0.7]))) {
+        for (const f of [frac, ...tries.slice().sort((a, b) => Math.abs(a - frac) - Math.abs(b - frac))]) {
+          const b0 = beatAfter(ctx.duration * f); if (b0 === undefined || b0 < 4) continue;
+          const i0 = taps.indexOf(b0), hits = Array.from({ length: n }, (_, k) => taps[i0 + m + k * m]);
+          if (hits.includes(undefined) || hits.some((t, k) => k && t - hits[k - 1] < JUMP_T + 0.1)) continue;
+          const from = b0 - 0.9, end = hits[n - 1] + 0.5, to = end + 0.6;
+          if (!free(from, to)) continue;
+          clear(from, to);
+          hits.forEach((t, k) => { built.obs.push({ t: t + TAP_OFFSET, type: 'zap' }); built.coins.push({ t: t + JUMP_T / 2, y: GROUND - B / 2 - JUMP_H, risky: k === n - 1 }); });
+          built.shock.push({ start: b0, end, hits: hits.map(t => ({ t })) });
+          built.sections.push({ kind: 'shock', from, to });
+          break;
+        }
+      }
+      built.obs.sort((a, c) => a.t - c.t);
+      built.shock.sort((a, c) => a.start - c.start);
+    }
+    // Heavy floors: small bumps in groups of three quick taps, a rest between the groups.
+    built.heavy = [];
+    if (gm.heavy) {
+      const half = p / 2 >= 0.27, G = half ? 2 : 4, groups = half ? 3 : 2, len = 1 + G * (groups - 1) + (half ? 1 : 2);
+      const tries = Array.from({ length: 91 }, (_, k) => 0.05 + k * 0.01);
+      for (const frac of (gm.heavyAt || spots(gm.heavy, [0.3, 0.7]))) {
+        for (const f of [frac, ...tries.slice().sort((a, b) => Math.abs(a - frac) - Math.abs(b - frac))]) {
+          const b0 = beatAfter(ctx.duration * f); if (b0 === undefined || b0 < 4) continue;
+          const i0 = taps.indexOf(b0), at = q => { const k = Math.floor(q), a = taps[i0 + k], c = taps[i0 + k + 1]; return q === k ? a : (a + c) / 2; };
+          const last = at(len); if (last === undefined || Math.abs(last - b0 - len * p) > 0.25 * p) continue;   // an even stretch of the beat
+          const from = b0 - 0.9, end = last + 0.45, to = end + 0.6;
+          if (!free(from, to)) continue;
+          clear(from, to);
+          for (let j = 0; j < groups; j++) for (let k = 0; k < 3; k++) {
+            const t = at(1 + j * G + k * (half ? 0.5 : 1));
+            built.obs.push({ t: t + TAP_OFFSET, type: 'bump' });
+            built.coins.push({ t: t + 0.15, y: GROUND - B / 2 - HEAVY_H });
+          }
+          built.heavy.push({ start: b0, end });
+          built.sections.push({ kind: 'heavy', from, to });
+          break;
+        }
+      }
+      built.obs.sort((a, c) => a.t - c.t);
+      built.heavy.sort((a, c) => a.start - c.start);
+    }
+    // Full stops: halt on a beat, three beats of waiting, launch on the fourth.
+    built.stop = [];
+    if (gm.stop) {
+      const nb = Math.ceil(1.05 / p), tries = Array.from({ length: 37 }, (_, k) => 0.05 + k * 0.025);
+      for (const frac of (gm.stopAt || spots(gm.stop, [0.3, 0.7]))) {
+        for (const f of [frac, ...tries.slice().sort((a, b) => Math.abs(a - frac) - Math.abs(b - frac))]) {
+          const b0 = beatAfter(ctx.duration * f); if (b0 === undefined || b0 < 4) continue;
+          const i0 = taps.indexOf(b0), ticks = [0, 1, 2].map(k => taps[i0 + k]), go = taps[i0 + 3], next = taps[i0 + 3 + nb];
+          if (next === undefined || go - b0 < 2.4 * p || go - b0 > 3.6 * p || next - go > 1.9) continue;
+          const from = b0 - 1.0, to = next + 0.5, land = next - 0.2;
+          if (!free(from, to)) continue;
+          clear(from, to);
+          built.obs.push({ t: go + TAP_OFFSET, type: 'step', k: 0 });
+          const s0 = go + 0.27, s1 = land - 0.26;
+          built.obs.push({ t: (s0 + s1) / 2, span: (s1 - s0) / 2, type: 'spikebed', from: s0, to: s1, free: true });
+          for (let c = 1; c < 7; c++) { const u = c / 7; built.coins.push({ t: go + (land - go) * u, y: GROUND - B / 2 - STOP_H * 4 * u * (1 - u) }); }
+          built.stop.push({ start: b0, go, land, ticks });
+          built.sections.push({ kind: 'stop', from, to });
+          break;
+        }
+      }
+      built.obs.sort((a, c) => a.t - c.t);
+      built.stop.sort((a, c) => a.start - c.start);
+    }
+    // Hills: [time, slope] on the beat, -1 up, 1 down, 0 level; level at both ends.
+    if (gm.tilt) {
+      const every = Math.ceil(2.1 / p), PATTERN = [-1, 1, -1, 1, 0], first = Math.max(0, taps.findIndex(t => t >= 4));
+      built.hills = [[-9, 0]];
+      for (let i = first, k = 0; taps[i] !== undefined && taps[i] < ctx.duration - 5; i += every, k++) built.hills.push([taps[i], PATTERN[k % PATTERN.length]]);
+      const end = taps.find(t => t >= ctx.duration - 4); built.hills = built.hills.filter(h => h[0] < end - 1.5); built.hills.push([end, 0]);
+      built.roadX = [0];
+      for (let t = 0; t < ctx.duration + 1; t += ROAD_DT) { const v = slopeAt(built.hills, t + ROAD_DT / 2); built.roadX.push(built.roadX[built.roadX.length - 1] + ROAD_DT * v * (v < 0 ? 0.25 : 0.4)); }
+    }
+    if (gm.groove || gm.tilt) dropZones(-9, ctx.duration + 9);   // no flips: one road, start to goal
+    // Dash and slow floors take a stretch of plain obstacles as it is (kept plain: nothing else
+    // is mixed in), with a clear run-up for the moment the speed changes.
+    built.dash = [];
+    const floors = [['dash', gm.dash, gm.dashAt, gm.dashLen || 5, gm.dashBoost || 0.5], ['slow', gm.slow, gm.slowAt, gm.slowLen || 4.5, -(gm.slowDown || 0.35)]];
+    // Slowly passing things take longer to clear: a slow floor has one-jump obstacles only.
+    const SHORT = { tower: 'block', steps: 'block', bridge: 'block', block2: 'block', spike3: 'spike', spike2: 'spike', hold: 'block' };
+    const EASIER = { tower: 'block', steps: 'block2', bridge: 'block2', spike3: 'spike2', hold: 'block' };
+    // (the groove course as well: a slightly early or late tap must not end a streak)
+    if (gm.groove) for (const o of built.obs) if (EASIER[o.type]) o.type = EASIER[o.type];
+    if (gm.tilt) for (const o of built.obs) { const s = slopeAt(built.hills, o.t); if (s < -0.2) o.type = SHORT[o.type] || o.type; else if (s < 0.2) o.type = EASIER[o.type] || o.type; }
+    for (const [kind, n, at, len, boost] of floors) {
+      if (!n) continue;
+      const tries = Array.from({ length: 19 }, (_, k) => 0.05 + k * 0.05);
+      for (const frac of (at || spots(n, [0.3, 0.7]))) {
+        for (const f of [frac, ...tries.slice().sort((a, b) => Math.abs(a - frac) - Math.abs(b - frac))]) {
+          const a = beatAfter(ctx.duration * f), b = a === undefined ? undefined : beatAfter(a + len);
+          if (b === undefined || a < 4 || !free(a - 1.2, b + 1)) continue;
+          if (built.obs.some(o => o.span && o.t + o.span > a - 1 && o.t - o.span < b + 1)) continue;
+          dropZones(a - 1.2, b + 1);
+          built.obs = built.obs.filter(o => o.t < a - 0.35 || o.t > a + 0.75);
+          if (kind === 'slow') for (const o of built.obs) if (o.t > a - 0.4 && o.t < b + 0.4) o.type = SHORT[o.type] || o.type;
+          built.coins = built.coins.filter(c => c.t < a - 0.35 || c.t > a + 0.6);
+          built.orbs = built.orbs.filter(o => o.t < a - 1 || o.t > b + 0.5);
+          for (let t = a + 0.12; t < a + 0.6; t += 0.12) built.coins.push({ t, y: GROUND - B / 2 });
+          reserved.push([a - 1.2, b + 1]);
+          built.dash.push({ start: a, end: b, boost });
+          break;
+        }
+      }
+    }
+    built.dash.sort((a, b) => a.start - b.start);
     // Gravity flip is a plain gimmick on every stage that has it: a zone a
     // section had to remove comes back in another stretch of plain obstacles.
     const PLAIN = new Set(['spike', 'spike2', 'block', 'block2', 'hold', 'tower', 'steps', 'spike3', 'bridge']);
@@ -1294,7 +1511,9 @@
     if (gm.jellySprinkle !== false && !gm.jelly && p >= 0.3) {
       const n = Math.max(2, Math.round(ctx.duration / 15)), jp = p < 0.38 ? 2 * p : p;
       const times = built.obs.map(o => o.t).sort((a, c) => a - c);
-      const roomAt = t => !times.some(x => Math.abs(x - t) < 1.0);
+      // Same run-up as the core chart: after a flip portal the player is still falling for a while.
+      const offPortal = t => built.zones.every(z => [z.start, z.end].every(pt => t - pt > 0.75 || pt - t > 0.45));
+      const roomAt = t => offPortal(t) && !times.some(x => Math.abs(x - t) < 1.0);
       let low = true;
       for (let k = 0; k < n; k++) {
         const target = ctx.duration * (0.12 + 0.76 * (k + 0.5) / n);
@@ -1307,7 +1526,7 @@
           let i = -1, bestD = 1e9;
           built.obs.forEach((x, j) => {
             const dd = Math.abs(x.t - target);
-            if (dd >= bestD || x.t < 2.5 || !SMALL.has(x.type) || zoneState(x.t) !== 0 || isReserved(x.t)) return;
+            if (dd >= bestD || x.t < 2.5 || !SMALL.has(x.type) || zoneState(x.t) !== 0 || !offPortal(x.t) || isReserved(x.t)) return;
             if (built.dark.some(d => x.t > d.start - 1 && x.t < d.end + 1) || built.obs.some(y => y.type === 'jelly' && Math.abs(y.t - x.t) < 3)) return;
             const gp = neighbourGap(j); if (gp.before < 0.7 || gp.after < 0.55) return;
             i = j; bestD = dd;
@@ -1317,7 +1536,11 @@
         }
         const t = o.t; Object.assign(o, { low, p: jp, free: !low, easy: true });
         built.coins = built.coins.filter(c => Math.abs(c.t - t) > 0.22);
-        if (!low) built.coins.push({ t, y: GROUND - B / 2 });
+        if (!low) {
+          built.coins.push({ t, y: GROUND - B / 2 });
+          // No orb just before a floating one: its second jump would carry you into it.
+          built.orbs = built.orbs.filter(b => b.t < t - 1.0 || b.t > t + 0.3);
+        }
         low = !low;
       }
       built.obs.sort((a, c) => a.t - c.t);
@@ -1358,12 +1581,17 @@
   let carry = null, bounce = null, matches = 0;
   let rideState = null, chase = 0, chaseShow = 0, usedCannons = new Set(), cannonFx = [];
   function setup(built, cfg) {
-    run = { p: built.p || 0.5, dark: built.dark || [], sabi: built.sabi || null, sections: built.sections || [], g: cfg.gimmick || {}, bites: (built.bites || []).map(t => ({ t })) };
+    run = { p: built.p || 0.5, dark: built.dark || [], sabi: built.sabi || null, sections: built.sections || [], wind: built.wind || [], stop: built.stop || [], hills: built.hills || null, heavy: built.heavy || [], shock: built.shock || [], g: cfg.gimmick || {}, bites: (built.bites || []).map(t => ({ t })) };
     reset(0);
   }
   function reset(offset) {
+    grooveReset(); run.hill = undefined; word = null;
+    for (const s of run.stop || []) if (s.start > offset - 0.5) { s.count = 0; s.launched = false; }
     rideState = null; carry = null; bounce = null; padFlight = null; chase = run.g?.moguStart || 0; lastJudge = { kind: '', at: -9 }; if (!offset) matches = 0; chaseShow = 0; sabiShown = false;
+    for (const z of run.shock || []) { if (z.end > offset) z.shown = false; for (const h of z.hits) if (h.t > offset - 0.5) { h.on = h.done = false; } }
+    for (const z of run.heavy || []) if (z.end > offset) { z.shown = false; z.gone = false; }
     for (const o of level) {
+      if (o.type === 'bump' && o.t > offset - 0.5) delete o.hop;
       if (o.type === 'arm' && o.t > offset - 0.5) o.used = false;
       if (o.type === 'ring' && o.t > offset - 0.5) delete o.inAt;
       if (o.type === 'tile' && o.t > offset - 0.5) { delete o.lit; delete o.bad; delete o.shift; }
@@ -1371,7 +1599,7 @@
       if (o.type === 'pad' && o.t > offset - 0.5) delete o.usedAt;
     }
     for (const b of run.bites || []) if (b.t > offset - 0.5) { delete b.on; delete b.done; } else b.done = true;
-    biteCount = 0; biteFx = null;
+    biteCount = 0;
     // Cannons from the restart point on are back (a revive used to leave them "used": gone, no way in).
     cannonFx = [];
     if (!offset) usedCannons = new Set();
@@ -1385,10 +1613,10 @@
   const active = () => STAGES[stageIdx]?.gimmick && stageIdx < NSTAGE;
 
 
-  // Bites: two beats ahead MOGU decides (the closer, the more often) and opens
-  // wide; on the beat it snaps forward: be in the air (jump on that beat) or be eaten.
+  // Throws (`bites`): two beats ahead MOGU lifts a star; on the beat it is at Cosmii's
+  // feet: be in the air (jump on that beat).
   const biteEvery = () => run.g.biteAll ? 1 : 2;   // 16: every chance; 15: every other one
-  let biteCount = 0, biteFx = null;
+  let biteCount = 0;
   function biteStep() {
     for (const b of run.bites) {
       if (b.done) continue;
@@ -1396,17 +1624,81 @@
       if (b.on === undefined || songPos < b.t + 0.08) break;
       b.done = true;
       if (!b.on) continue;
-      biteFx = { at: songPos };
       const onFloor = player.grounded && lastGdir === 1 && Math.abs(player.y + B - GROUND) < 3;
-      if (onFloor && !feverProtected() && performance.now() / 1000 >= invulnUntil) {
-        floats.push({ text: 'ガブッ！', x: player.x + B / 2, y: player.y - 30, l: 1.2, c: '#ff5a6e' });
-        die({ kind: 'eaten' });
+      // Touching down in the very step of the bite with the jump already tapped is not standing there.
+      const jumping = performance.now() / 1000 - tapAt < JUMP_BUFFER / Math.min(1, gameRate);
+      if (onFloor && !jumping && !feverProtected() && performance.now() / 1000 >= invulnUntil) {
+        die({ kind: 'squash' });
         if (state === 'play') chase = Math.max(0, chase - 1);   // a shield saved the run
       } else {
         floats.push({ text: 'セーフ！', x: player.x + B / 2, y: player.y - 26, l: 0.7, c: '#9fe870' });
         score += 100;
       }
     }
+  }
+  // MOGU runs along behind and throws stars at Cosmii's feet, three beats a throw:
+  // it lifts a star and a ring fills around it (せーの…), on the next beat it throws (えいっ！),
+  // on the beat after that the star is at Cosmii's heels: jump. The star is the timing.
+  const MOGU_R = B * 1.42, THROWN = B * 1.15;
+  const throwNow = () => run.bites.find(q => q.on && songPos < q.t + 0.8 && songPos >= q.t - 2 * run.p);
+  function moguPose() {
+    const R = MOGU_R, beat = (((songPos % run.p) + run.p) % run.p) / run.p, run0 = Math.abs(Math.sin(beat * Math.PI));
+    const home = R * (1.2 + 0.45 * Math.min(1, chaseShow / 2.2));
+    const idle = { x: home + run0 * 5, up: run0 * 5, sy: 1, tip: 0, mouth: 0.15 + 0.3 * run0, bite: null, u: 0 };
+    const b = throwNow(); if (!b) return idle;
+    const u = (songPos - (b.t - 2 * run.p)) / run.p;
+    if (u < 1) { const k = Math.min(1, u / 0.3), c = Math.max(0, (u - 0.6) / 0.4); return { ...idle, x: home - c * 9, up: idle.up * (1 - k), sy: 1 + 0.05 * k - 0.2 * c, tip: -0.13 * c, mouth: 0.1, bite: b, u }; }
+    const f = Math.min(1, (u - 1) / 0.75), q = Math.min(1, f / 0.2), z = Math.exp(-f * 4) * (1 - f);   // the swing: out of the crouch, up on its toes, leaning after the star
+    return { x: idle.x * f + (1 - f) * (home - 9 + 25 * q), up: 15 * Math.sin(Math.min(1, f * 1.8) * Math.PI) + idle.up * f, sy: 1 - 0.15 * (1 - q) + 0.16 * z * q, tip: -0.13 * (1 - q) + 0.42 * z * q, mouth: Math.max(idle.mouth * f, 1.25 * (1 - f) * Math.min(1, 0.4 + q)), bite: b, u };
+  }
+  // Where the star of throw b is: in its hands, in the air, then off along the road.
+  function thrownStar(b, m) {
+    const u = (songPos - (b.t - 2 * run.p)) / run.p, px = player.x + B / 2, y1 = GROUND - THROWN * 0.46, hx = MOGU_R * (1.2 + 0.45 * Math.min(1, chaseShow / 2.2)) - 9, hy = GROUND - MOGU_R * 3.05;
+    if (u < 1) { const k = 1 - (1 - Math.min(1, u / 0.3)) ** 3; return { x: m.x, y: GROUND - MOGU_R * (1.7 + 1.35 * k) * (0.4 + 0.6 * m.sy), size: THROWN * (0.4 + 0.6 * k), rot: Math.sin(u * 9) * 0.12, held: true, fill: Math.min(1, u) }; }
+    const air = run.p + 0.1, f = (songPos - (b.t - run.p)) / air;   // at Cosmii's middle 0.1s after the beat
+    if (f < 1) return { x: hx + (px - hx) * f, y: hy + (y1 - hy) * f - Math.sin(f * Math.PI) * 26, size: THROWN, rot: f * 9, f, hx, hy, y1, px };
+    const g2 = songPos - (b.t + 0.1); return { x: px + g2 * 620, y: y1 - Math.abs(Math.sin(g2 * 9)) * 16, size: THROWN, rot: 9 + g2 * 17, gone: true };
+  }
+  // The star MOGU throws (Asset/worlds/mogu/star.png), scaled once per size.
+  function moguStar() {
+    const im = window.worldSkins?.art('mogu', 'star.png'); if (!im) return fallenStar(THROWN);
+    const sc = typeof SC === 'number' && SC > 0 ? SC : 1, key = 'star|' + sc, hit = moguBakes.get(key); if (hit) return hit;
+    const c = document.createElement('canvas'); c.width = c.height = Math.ceil(THROWN * sc);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+    moguBakes.set(key, c); return c;
+  }
+  const starPath = (g, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.56 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); };
+  function drawThrow(g, b, m) {
+    const p = thrownStar(b, m), calm = window.reducedEffects, left = b.t - songPos, px = player.x + B / 2;
+    if (left > -0.04 && left < run.p && state === 'play') {   // from the throw on: a star frame at Cosmii's feet that shrinks onto the beat
+      const k = Math.max(0, left / run.p), y = GROUND - THROWN * 0.46;
+      g.save(); g.translate(px, y); g.lineJoin = 'round';
+      g.setLineDash([6, 5]); g.lineWidth = 3; g.strokeStyle = '#ffffff'; starPath(g, 20); g.stroke(); g.setLineDash([]);
+      g.lineWidth = 9; g.strokeStyle = 'rgba(74,32,56,.55)'; starPath(g, 20 + k * 46); g.stroke();
+      g.lineWidth = 5; g.strokeStyle = left < 0.07 ? '#ffffff' : '#ff3355'; starPath(g, 20 + k * 46); g.stroke(); g.restore();
+    }
+    if (p.f !== undefined) {   // its way through the air
+      g.save(); g.fillStyle = '#ffffff'; for (let i = 1; i < 10; i++) { const q = i / 10; if (q < p.f + 0.05) continue; g.globalAlpha = 0.9; g.beginPath(); g.arc(p.hx + (p.px - p.hx) * q, p.hy + (p.y1 - p.hy) * q - Math.sin(q * Math.PI) * 26, 3.2, 0, 6.283); g.fill(); } g.restore();
+      if (!calm) for (let i = 1; i < 5; i++) { const q = Math.max(0, p.f - i * 0.055); g.globalAlpha = 0.34 - i * 0.07; g.fillStyle = '#ffd94a'; g.beginPath(); g.arc(p.hx + (p.px - p.hx) * q, p.hy + (p.y1 - p.hy) * q - Math.sin(q * Math.PI) * 26, 15 - i * 2.4, 0, 6.283); g.fill(); }
+      g.globalAlpha = 1;
+    }
+    if (p.x > W + 40) return;
+    if (p.held) {   // the ring fills in one beat; full: it throws
+      g.save(); g.translate(p.x, p.y); g.lineWidth = 11; g.strokeStyle = '#4a2038'; g.beginPath(); g.arc(0, 0, 29, 0, 6.283); g.stroke();
+      g.lineWidth = 7; g.strokeStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 29, 0, 6.283); g.stroke();
+      g.strokeStyle = p.fill > 0.66 ? '#ff3355' : p.fill > 0.33 ? '#ff8a2e' : '#ffc72e'; g.beginPath(); g.arc(0, 0, 29, -Math.PI / 2, -Math.PI / 2 + p.fill * 6.283); g.stroke(); g.restore();
+    }
+    g.save(); g.translate(p.x, p.y); g.rotate(calm ? 0 : p.rot); g.drawImage(moguStar(), -p.size / 2, -p.size / 2, p.size, p.size); g.restore();
+  }
+  // Where to jump: the same kind of plate as every other note, in MOGU's red with a mouth on it.
+  function drawBiteMark(g, b) {
+    const x = xAt(b.t), left = b.t - songPos, y = GROUND + 17, near = Math.max(0, 1 - Math.abs(left) / 0.3); if (x > W + 30) return;
+    g.save(); g.fillStyle = '#ff3355'; g.globalAlpha = 0.35 + 0.35 * near; g.fillRect(x - 2, GROUND - 26, 4, 26); g.globalAlpha = 1;
+    g.translate(x, y); const z = 1 + 0.15 * near; g.scale(z, z);
+    g.beginPath(); g.arc(0, 0, 15, 0, 6.283); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#ffffff'; g.font = '900 18px "M PLUS 1p", sans-serif'; g.textAlign = 'center'; g.fillText('♪', 0, 6.5);
+    if (left > -0.05 && left < 0.7) { g.lineWidth = 4; g.strokeStyle = left < 0.06 ? '#ffffff' : '#ff3355'; g.beginPath(); g.arc(0, 0, 17 + Math.max(0, left) * 62, 0, 6.283); g.stroke(); }
+    g.restore();
   }
   const nextBite = () => run.bites.find(b => !b.done && b.on);
   function moguStep(dt) {
@@ -1420,9 +1712,13 @@
   function ownsPlayer(dt, now) {
     if (!active()) return false;
     if (run.g.mogu) moguStep(dt);
+    if (groove.on) grooveStep(dt);
     if (run.g.ring && ringStep(dt)) return true;
     if (run.g.match) matchStep();
-    if (run.g.pad && padStep()) return true;
+    if (run.stop?.length && stopStep(now)) return true;
+    if (run.shock?.length) { shockStep(); if (state !== 'play') return true; }
+    if (run.heavy?.length) heavyStep(now);
+    if ((run.g.pad || run.g.wind || run.g.stop || run.g.heavy) && padStep()) return true;
     if (run.g.arm && carryStep(now)) return true;
     if (!run.g.cannon) return false;
     const board = (ob) => {
@@ -1532,12 +1828,15 @@
   // 3Match: on an on-beat jump the block slides under the player to catch the
   // landing; landing on it switches its colour; the row's three open the door.
   let hopUp = false;   // this time in the air began with a jump (not a walk off an edge)
+  // Running off a 3Match block, a late tap still jumps: the block ends before the beat.
+  const coyote = () => run.g.match && run.sections.some(s => s.kind === 'match' && songPos > s.from && songPos < s.to) ? 0.24 : 0;
   function matchStep() {
     if (lastGdir !== 1) return;
     const pcx = player.x + B / 2, bottom = player.y + B;
     if (player.grounded) hopUp = false; else if (player.vy < 0) hopUp = true;
     // A block that went by without being stood on stays "?" (its lamp goes grey).
-    for (const o of level) if (o.type === 'tile' && o.lit === undefined && o.bad === undefined && tileX(o) + TILE_SQ / 2 < pcx - B * 0.6) o.bad = songPos;
+    // Not while a hop is still coming down on it: a slightly late jump lands too.
+    if (!(hopUp && !player.grounded && bottom <= TILE_TOP + 4)) for (const o of level) if (o.type === 'tile' && o.lit === undefined && o.bad === undefined && tileX(o) + TILE_SQ / 2 < pcx - B * 0.6) o.bad = songPos;
     if (hopUp && !player.grounded && player.vy > 0 && bottom > TILE_TOP - 26 && bottom <= TILE_TOP + 4) {
       const ob = level.find(o => o.type === 'tile' && o.lit === undefined && o.bad === undefined && o.shift === undefined &&
         Math.abs(tileX(o) - pcx) < Math.max(TILE_SQ / 2, 0.3 * SPEED));
@@ -1565,19 +1864,284 @@
       if (door) door.openAt = songPos;
     }
   }
+  // A big comic word for the moment a road changes: pops in, tilts, fades.
+  let word = null;
+  function shout(text, x, y, size, c) { word = { text, x, y, size, c, at: songPos }; }
+  function drawShout(g) {
+    if (!word) return;
+    const a = songPos - word.at; if (a > 0.95 || a < -0.1) { word = null; return; }
+    const z = window.reducedEffects ? 1 : 1 + 0.5 * Math.exp(-Math.max(0, a) * 16);
+    g.save(); g.globalAlpha = Math.max(0, Math.min(1, (0.95 - a) / 0.25)); g.translate(word.x, word.y - a * 10); g.rotate(-0.06); g.scale(z, z);
+    g.font = `italic 900 ${word.size}px "M PLUS 1p", sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = word.size * 0.22; g.strokeStyle = '#1b1440'; g.strokeText(word.text, 0, 0); g.fillStyle = word.c; g.fillText(word.text, 0, 0);
+    g.restore();
+  }
+  // ---------- Shock floor ----------
+  function shockStep() {
+    const z = run.shock.find(q => songPos >= q.start && songPos < q.end); if (!z) return;
+    if (!z.shown) { z.shown = true; shout('でんきの床！', W * 0.62, 112, 38, '#8ff6ff'); }
+    for (const h of z.hits) {
+      if (songPos < h.t + SHOCK_ON) break;
+      if (h.done || songPos > h.t + SHOCK_OFF) continue;
+      if (!h.on) { h.on = true; if (!window.reducedEffects) shake = Math.max(shake, 3.5); if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} } }
+      if (player.grounded && lastGdir === 1 && player.y + B >= GROUND - 3) {
+        h.done = true; shout('ビリビリッ！', W * 0.62, 130, 46, '#ff8a2e'); die({ kind: 'zap' });
+        if (state !== 'play') return;
+      } else if (songPos > h.t + SHOCK_OFF - 0.06) { h.done = true; score += 50; floats.push({ text: 'セーフ！', x: player.x - B * 1.5, y: player.y + 6, l: 0.7, c: '#9ff5d8' }); }
+    }
+  }
+  const jag = (i, t) => { const v = Math.sin(i * 12.9898 + t * 37.7) * 43758.5; return v - Math.floor(v); };
+  const BOLT = [[3, -17], [-9, 3], [-1, 3], [-4, 17], [9, -4], [1, -4]];
+  function drawShock(g) {
+    const calm = !!window.reducedEffects;
+    for (const z of run.shock || []) {
+      const x0 = xAt(z.start), x1 = xAt(z.end); if (x1 < -50 || x0 > W + 50) continue;
+      const a = Math.max(-20, x0), b = Math.min(W + 20, x1), h = z.hits.find(q => songPos < q.t + SHOCK_OFF);
+      const wait = h ? h.t + SHOCK_ON - songPos : 9, live = wait <= 0, ch = live ? 1 : Math.max(0, Math.min(1, 1 - wait / 0.72));
+      const hot = ch < 0.05 ? '#4d62c8' : ch < 0.36 ? '#5fd8ff' : ch < 0.64 ? '#ffe14a' : '#ff8a2e', tick = calm ? 0 : Math.floor(songPos * 14);
+      if (b > a) {
+        g.save(); g.beginPath(); g.rect(a, 60, b - a, DH - 60); g.clip();
+        g.fillStyle = '#1c2140'; g.fillRect(a, GROUND - 2, b - a, 48);
+        g.fillStyle = '#2c3463'; for (let k = Math.max(0, Math.floor((a - x0) / 42)); x0 + k * 42 < b; k++) { g.beginPath(); g.roundRect(x0 + k * 42 + 3, GROUND + 13, 36, 26, 6); g.fill(); }
+        // the charge climbs, then the whole floor goes off
+        if (ch > 0.05) {
+          const hh = live ? 54 : 12 + ch * 36, gr = g.createLinearGradient(0, GROUND - hh, 0, GROUND), rgb = live ? '255,225,74' : ch < 0.36 ? '95,216,255' : ch < 0.64 ? '255,225,74' : '255,138,46';
+          gr.addColorStop(0, `rgba(${rgb},0)`); gr.addColorStop(1, `rgba(${rgb},${live ? 0.9 : 0.65})`); g.fillStyle = gr; g.fillRect(a, GROUND - hh, b - a, hh);
+        }
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        if (ch > 0.05 && !live) {
+          g.strokeStyle = hot; g.lineWidth = 2.5 + ch * 2; g.beginPath();
+          for (let k = Math.max(0, Math.floor((a - x0) / 48) - 1); x0 + k * 48 < b + 10; k++) { const x = x0 + 24 + k * 48, s = (6 + ch * 26) * (0.55 + 0.45 * jag(k, tick)); g.moveTo(x - 4, GROUND - 5); g.lineTo(x + 4, GROUND - 5 - s * 0.4); g.lineTo(x - 3, GROUND - 5 - s * 0.55); g.lineTo(x + 4, GROUND - 5 - s); }
+          g.stroke();
+        }
+        g.fillStyle = live ? '#ffffff' : hot; g.fillRect(a, GROUND - 6, b - a, live ? 13 : 8 + ch * 4);
+        for (let k = Math.max(0, Math.floor((a - x0) / 84) - 1); x0 + k * 84 < b + 20; k++) { const s = 0.72 + ch * 0.28; g.save(); g.translate(x0 + 42 + k * 84, GROUND + 26); g.scale(s, s); g.beginPath(); for (const q of BOLT) g.lineTo(q[0], q[1]); g.closePath(); g.fillStyle = live ? '#ffffff' : ch > 0.05 ? hot : '#7c88cf'; g.fill(); g.restore(); }
+        if (live) {
+          const f = calm ? 0 : Math.floor(songPos * 16), path = () => { g.beginPath(); for (let k = Math.floor((a - x0) / 24) - 1; x0 + k * 24 < b + 26; k++) g.lineTo(x0 + k * 24, GROUND - 7 - (calm ? 14 : jag(k, f) * 36)); };
+          for (const [c, w] of [['#ff8a2e', 11], ['#ffe14a', 7], ['#ffffff', 3.5]]) { g.strokeStyle = c; g.lineWidth = w; path(); g.stroke(); }
+        }
+        g.restore();
+      }
+      if (live && songPos < z.end) { const u = -wait / (SHOCK_OFF - SHOCK_ON); g.save(); g.translate(W * 0.62, GROUND - 96); g.rotate(-0.06); g.font = 'italic 900 46px "M PLUS 1p", sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 11; g.strokeStyle = '#1b1440'; g.scale(1.25 - 0.25 * u, 1.25 - 0.25 * u); g.strokeText('ビリッ！', 0, 0); g.fillStyle = '#ffe14a'; g.fillText('ビリッ！', 0, 0); g.restore(); }
+      if (x0 > -40) {   // the warning sign
+        const beat = calm ? 0 : Math.exp(-5 * (((songPos % run.p) + run.p) % run.p) / run.p);
+        g.save(); g.fillStyle = '#ffffff'; g.fillRect(x0 - 2.5, GROUND - 56, 5, 54); g.translate(x0, GROUND - 82); g.scale(1 + beat * 0.08, 1 + beat * 0.08); drawVolt(g, 1); g.restore();
+      }
+    }
+  }
+  function drawVolt(g, k) {
+    g.scale(k, k); g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, -31); g.lineTo(34, 26); g.lineTo(-34, 26); g.closePath(); g.fillStyle = '#ffe14a'; g.fill(); g.strokeStyle = '#221a44'; g.lineWidth = 5; g.stroke();
+    g.translate(0, 8); g.beginPath(); for (const q of BOLT) g.lineTo(q[0], q[1]); g.closePath(); g.fillStyle = '#221a44'; g.fill();
+  }
+  // ---------- Heavy floor ----------
+  const heavyZone = () => (run.heavy || []).find(z => songPos >= z.start - 0.02 && songPos < z.end);
+  // 0..1: how much Cosmii is pressed down now (the drawing only).
+  function heavyNow() {
+    if (!run.heavy?.length || !active()) return 0;
+    for (const z of run.heavy) if (songPos > z.start && songPos < z.end + 0.12) return Math.min(1, (songPos - z.start) / 0.1, (z.end + 0.12 - songPos) / 0.12);
+    return 0;
+  }
+  function heavyStep(now) {
+    const z = heavyZone();
+    if (z && !z.shown) { z.shown = true; shout('ズシッ！', W * 0.62, 118, 58, '#d9b3ff'); if (!window.reducedEffects) shake = Math.max(shake, 9); if (navigator.vibrate) { try { navigator.vibrate(35); } catch (e) {} } }
+    for (const q of run.heavy) if (q.shown && !q.gone && songPos >= q.end) { q.gone = true; shout('かる〜い', W * 0.62, 118, 38, '#9ff5d8'); }
+    // A finger still down from the last tap must not start another of these short jumps.
+    if (z && player.grounded && isDown && now - tapAt >= JUMP_BUFFER / Math.min(1, gameRate)) isDown = false;
+  }
+  // The dark slab with arrows pressing down, and the sign where it starts.
+  function drawHeavy(g) {
+    for (const z of run.heavy || []) {
+      const x0 = xAt(z.start), x1 = xAt(z.end); if (x1 < -50 || x0 > W + 50) continue;
+      const a = Math.max(-20, x0), b = Math.min(W + 20, x1), beat = window.reducedEffects ? 0 : Math.exp(-5 * (((songPos % run.p) + run.p) % run.p) / run.p);
+      if (b > a) {
+        g.save(); const gr = g.createLinearGradient(0, GROUND - 170, 0, GROUND); gr.addColorStop(0, 'rgba(110,60,220,0)'); gr.addColorStop(1, 'rgba(110,60,220,.5)');
+        g.fillStyle = gr; g.fillRect(a, GROUND - 170, b - a, 170);
+        g.fillStyle = '#3b2475'; g.fillRect(a, GROUND, b - a, 46); g.fillStyle = '#b98cff'; g.fillRect(a, GROUND - 4, b - a, 7 + beat * 3); g.fillStyle = '#24124d'; g.fillRect(a, GROUND + 42, b - a, 5);
+        g.beginPath(); g.rect(a, GROUND, b - a, 46); g.clip(); g.fillStyle = '#cdb6ff';
+        for (let k = Math.max(0, Math.floor((a - x0) / 64)); x0 + k * 64 < b; k++) { const x = x0 + 30 + k * 64, y = GROUND + 15 + beat * 4; g.beginPath(); g.moveTo(x - 11, y); g.lineTo(x + 11, y); g.lineTo(x, y + 15); g.fill(); }
+        g.restore();
+      }
+      if (x0 > -40) { g.save(); g.fillStyle = '#ffffff'; g.fillRect(x0 - 2.5, GROUND - 58, 5, 56); g.translate(x0, GROUND - 80); g.scale(1 + beat * 0.08, 1 + beat * 0.08); drawWeight(g, 32, 'おもい', 16); g.restore(); }
+    }
+  }
+  function drawWeight(g, w, text, size) {   // a scale weight centred on 0,0; w = half its base
+    const h = w * 0.68; g.lineJoin = 'round'; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2.5, w * 0.11); g.fillStyle = '#43346f';
+    g.beginPath(); g.arc(0, -h - w * 0.1, w * 0.25, Math.PI, 0); g.stroke();
+    g.beginPath(); g.moveTo(-w * 0.68, -h); g.lineTo(w * 0.68, -h); g.lineTo(w, h); g.lineTo(-w, h); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = text === '100t' ? '#ffe14a' : '#ffffff'; g.font = `900 ${size}px "Exo 2", "M PLUS 1p", sans-serif`; g.textAlign = 'center'; g.fillText(text, 0, size * 0.4);
+  }
+  // The weight on Cosmii's head, over everything it wears.
+  function drawLoad(g) {
+    const k = heavyNow(); if (!k || state === 'dead') return;
+    g.save(); g.globalAlpha = k; g.translate(player.x + B / 2, player.y + B - B * 1.35 * 0.85 - 8 - (1 - k) * 60); drawWeight(g, 20, '100t', 12); g.restore();
+  }
+  // ---------- Hills ----------
+  const LEAN = 6 * Math.PI / 180;
+  // The slope at t: it swings over at each hill and rocks once before it settles.
+  function slopeAt(hills, t) {
+    let i = hills.length - 1; while (i > 0 && hills[i][0] > t) i--;
+    const to = hills[i][1], was = i ? hills[i - 1][1] : 0, u = t - hills[i][0];
+    return u > 1.4 || to === was ? to : to + (was - to) * Math.exp(-6.5 * u) * (Math.cos(9 * u) + 0.72 * Math.sin(9 * u));
+  }
+  function tiltBegin(g) {
+    if (!active() || !run.hills) { window.worldSkins?.setLean(0); return false; }
+    const next = run.hills.find(h => h[0] > songPos), wait = next ? next[0] - songPos : 9;
+    let a = slopeAt(run.hills, songPos) * LEAN;
+    if (window.reducedEffects) a *= 0.4;
+    else if (wait < run.p && state === 'play') a += Math.sin(songPos * 46) * 0.006 * (1 - wait / run.p);   // rattles before it swings
+    window.worldSkins?.setLean(a);
+    const x = W * 0.3 + B / 2;
+    g.save(); g.translate(x, GROUND - Math.sin(a) * (a > 0 ? 330 : 60)); g.rotate(a); g.translate(-x, -GROUND);
+    return true;
+  }
+  // The road takes the colour of the slope, with arrows running along it.
+  function drawTilt(g) {
+    const s = slopeAt(run.hills, songPos), k = Math.min(1, Math.abs(s));
+    if (k < 0.05) return;
+    const off = (songX(songPos) * SPEED) % 120, n = s > 0 ? 3 : 1;
+    g.save(); g.globalAlpha = k; g.fillStyle = s > 0 ? '#ff9a3f' : '#4ec9ff'; g.fillRect(-60, GROUND - 3, W + 120, 9);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = k * 0.85;
+    for (let x = -off - 60; x < W + 60; x += 120) for (let j = 0; j < n; j++) { g.beginPath(); g.moveTo(x + j * 15, GROUND + 14); g.lineTo(x + j * 15 + 9, GROUND + 24); g.lineTo(x + j * 15, GROUND + 34); g.stroke(); }
+    g.restore();
+  }
+  // The seesaw sign: this slope, then two beats ahead the next one.
+  function drawTiltSign(g) {
+    let i = run.hills.length - 1; while (i > 0 && run.hills[i][0] > songPos) i--;
+    const next = run.hills[i + 1], soon = next && next[0] - songPos < 2.2 * run.p, s = soon ? next[1] : run.hills[i][1];
+    const beat = soon && !window.reducedEffects ? Math.exp(-5 * ((((next[0] - songPos) / run.p) * -1 % 1) + 1) % 1) : 0, c = s > 0 ? '#ff9a3f' : s < 0 ? '#4ec9ff' : '#8be07a';
+    g.save(); g.translate(96, 92); g.scale(1 + beat * 0.08, 1 + beat * 0.08);
+    g.fillStyle = '#10132ce8'; g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.roundRect(-78, -27, 156, 54, 14); g.fill(); g.stroke();
+    g.save(); g.translate(-46, 3); g.rotate(s * 0.42); g.fillStyle = c; g.beginPath(); g.roundRect(-23, 1, 46, 8, 4); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, -8, 8, 0, 6.283); g.fill(); g.restore();
+    g.textAlign = 'left'; g.fillStyle = '#ffffff'; g.font = '800 12px "M PLUS 1p", sans-serif'; g.fillText(soon ? 'つぎ' : 'いま', -14, -7);
+    g.fillStyle = c; g.font = '900 20px "M PLUS 1p", sans-serif'; g.fillText(s > 0 ? 'くだり' : s < 0 ? 'のぼり' : 'たいら', -14, 15);
+    g.restore();
+    if (state === 'play' && run.hill !== i) {
+      if (run.hill !== undefined && i > run.hill && run.hills[i][1]) { const d = run.hills[i][1] > 0; shout(d ? 'ビューン！' : 'よいしょ…', W * 0.62, 112, d ? 54 : 36, d ? '#ffb35c' : '#9fe3ff'); }
+      run.hill = i;
+    }
+  }
+  // ---------- Full stop ----------
+  const LAMPS = ['#ff4f6d', '#ffb02e', '#ffe14a'];
+  const stopNow = () => (run.stop || []).find(s => songPos >= s.start && songPos < s.go + 0.3);
+  // While the road stands still Cosmii waits: only a fresh tap near the launch beat jumps.
+  function stopStep(now) {
+    const s = stopNow(); if (!s) return false;
+    const c = s.ticks.filter(t => songPos >= t).length;
+    if (c > (s.count || 0)) {
+      s.count = c; sfxCount();
+      if (c === 1) { shout('ピタッ！', player.x + B / 2 + 26, player.y - 62, 50, '#8fe9ff'); if (!window.reducedEffects) shake = Math.max(shake, 5); if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} } }
+    }
+    if (s.launched || !player.grounded || lastGdir !== 1 || Math.abs(player.y + B - GROUND) > 12) return false;
+    const fresh = now - tapAt < JUMP_BUFFER / Math.min(1, gameRate);
+    if (songPos >= s.go - 0.24 && fresh) return false;
+    if (fresh && songPos > s.start + 0.2) { tapAt = -9; floats.push({ text: 'まだ…', x: player.x + B / 2, y: player.y - 24, l: 0.6, c: '#c9d2ff' }); }
+    if (songPos >= s.go + 0.2) return false;
+    player.y = GROUND - B; player.vy = 0;
+    return true;
+  }
+  // The stop line on the road, painted where Cosmii will halt.
+  function drawStopLine(g) {
+    for (const s of run.stop || []) {
+      const x = xAt(s.start + 0.3) + B * 0.62; if (x < -60 || x > W + 60) continue;
+      const wait = s.start - songPos, held = songPos >= s.start && songPos < s.go;
+      g.save();
+      if (held) { g.fillStyle = '#ff4f6d'; g.fillRect(0, GROUND - 3, W, 7); }
+      g.save(); g.beginPath(); g.rect(x, GROUND - 3, 40, 52); g.clip();
+      for (let j = 0; j < 8; j++) { g.fillStyle = j % 2 ? '#ffffff' : '#ff4f6d'; g.beginPath(); g.moveTo(x - 36 + j * 14, GROUND + 50); g.lineTo(x - 22 + j * 14, GROUND + 50); g.lineTo(x + 18 + j * 14, GROUND - 4); g.lineTo(x + 4 + j * 14, GROUND - 4); g.fill(); }
+      g.restore();
+      if (wait > 0) {   // the sign over it
+        const k = window.reducedEffects ? 1 : 1 + 0.1 * Math.exp(-5 * (((songPos % run.p) + run.p) % run.p) / run.p);
+        g.fillStyle = '#ffffff'; g.fillRect(x + 17, GROUND - 60, 6, 58); g.translate(x + 20, GROUND - 88); g.scale(k, k);
+        g.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; g.lineTo(Math.cos(a) * 34, Math.sin(a) * 34); } g.closePath();
+        g.fillStyle = '#ff4f6d'; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.stroke();
+        g.fillStyle = '#ffffff'; g.font = '900 16px "M PLUS 1p", sans-serif'; g.textAlign = 'center'; g.fillText('とまる', 0, 6);
+      }
+      g.restore();
+    }
+  }
+  // Everything but Cosmii goes dim; the lamps count, the ring closes on the launch.
+  let stopBake = null;
+  function drawStop(g) {
+    const s = (run.stop || []).find(z => songPos >= z.start && songPos < z.go + 0.45); if (!s) return;
+    const px = player.x + B / 2, py = GROUND - B * 0.6, q = songPos - s.start, left = s.go - songPos;
+    if (left <= 0) {
+      if (!s.launched || window.reducedEffects) return;
+      const a = -left / 0.45; g.save(); g.globalAlpha = 1 - a; g.strokeStyle = '#ffffff'; g.lineWidth = 1 + 12 * (1 - a); g.beginPath(); g.arc(px, py, 26 + a * 270, 0, 6.283); g.stroke(); g.restore(); return;
+    }
+    if (!stopBake || stopBake.w !== W) { const c = document.createElement('canvas'); c.width = Math.ceil(W / 4); c.height = DH / 4; const k = c.getContext('2d'), gr = k.createRadialGradient(px / 4, py / 4, 14, px / 4, py / 4, 110); gr.addColorStop(0, '#10184a00'); gr.addColorStop(1, '#10184ac8'); k.fillStyle = gr; k.fillRect(0, 0, c.width, c.height); stopBake = { w: W, c }; }
+    g.save(); g.globalAlpha = Math.min(1, q / 0.2, left / 0.08); g.drawImage(stopBake.c, 0, 0, W, DH); g.globalAlpha = 1;
+    g.lineWidth = 3; g.strokeStyle = '#ffffffcc'; g.beginPath(); g.arc(px, py, 34, 0, 6.283); g.stroke();
+    if (left < 2 * run.p) { g.lineWidth = 5; g.strokeStyle = '#ffe14a'; g.beginPath(); g.arc(px, py, 34 + left / run.p * 52, 0, 6.283); g.stroke(); }
+    const drop = window.reducedEffects ? 0 : Math.max(0, 1 - q / 0.18) * 120, cx = W * 0.62, y = ($('play-guide')?.hidden === false ? 128 : 66) - drop, lit = s.ticks.filter(t => songPos >= t).length;
+    g.fillStyle = '#1b1440'; g.fillRect(cx - 4, -20, 8, y + 20); g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath(); g.roundRect(cx - 98, y, 196, 72, 26); g.fill(); g.stroke();
+    LAMPS.forEach((c, i) => { const x = cx - 58 + i * 58; g.fillStyle = i < lit ? c : '#3d3472'; g.beginPath(); g.arc(x, y + 36, 22, 0, 6.283); g.fill(); if (i < lit) { g.fillStyle = '#ffffff88'; g.beginPath(); g.ellipse(x - 7, y + 27, 8, 5, -0.5, 0, 6.283); g.fill(); } });
+    g.restore();
+  }
   // Jump pad: reaching its centre on the road throws the player in a fixed arc
   // (PAD_H high) that lands exactly ob.air later, on a beat.
   const PAD_H = B * 3.2;
+  // Updraft: the jump just made becomes a long float, down again just before the next tap.
+  function onJump() {
+    if (run.heavy?.length && lastGdir === 1 && heavyZone()) {
+      const ob = level.find(o => o.type === 'bump' && !o.hop && Math.abs(o.t - TAP_OFFSET - songPos) < 0.14);
+      if (ob) ob.hop = true;
+      padFlight = { ob: { air: ob ? Math.max(0.16, ob.t - TAP_OFFSET + HEAVY_T - songPos) : HEAVY_T, h: HEAVY_H, heavy: true }, from: songPos }; holdJump = 0; tapAt = -9;
+      return;
+    }
+    if (run.stop?.length && lastGdir === 1) for (const s of run.stop) if (!s.launched && Math.abs(songPos - s.go) < 0.3) {
+      s.launched = true; padFlight = { ob: { air: s.land - songPos, h: STOP_H }, from: songPos }; holdJump = 0; tapAt = -9; sfxGo();
+      shout(Math.abs(songPos - s.go) < 0.07 ? 'ドンッ！！' : 'ドンッ！', W * 0.62, 128, 66, '#ffe14a'); rings.push({ r: B, a: 0.9 });
+      if (!window.reducedEffects) { shake = Math.max(shake, 10); for (let i = 0; i < 16; i++) particles.push({ x: player.x, y: GROUND - 4, vx: -80 - Math.random() * 260, vy: -Math.random() * 190, l: 0.8, s: 4 + Math.random() * 5, hue: 35 + Math.random() * 25 }); }
+      if (navigator.vibrate) { try { navigator.vibrate(45); } catch (e) {} }
+      return;
+    }
+    if (!run.wind?.length || lastGdir !== 1 || Math.abs(player.y + B - GROUND) > 12) return;
+    for (const w of run.wind) for (const hop of w.hops) if (Math.abs(songPos - hop.t) < 0.3) {
+      padFlight = { ob: { air: hop.air, h: WIND_H, wind: true }, from: songPos }; holdJump = 0; tapAt = -9;
+      floats.push({ text: 'ふわ〜っ', x: player.x + B / 2, y: player.y - 18, l: 1.1, c: '#b8ffe0' });
+      return;
+    }
+  }
+  // Drawn behind the obstacles: pale air rising from vents in the road, curls and leaves in it.
+  function drawWind(g) {
+    if (!active()) return;
+    for (const w of run.wind || []) {
+      const x0 = xAt(w.start), x1 = xAt(w.end); if (x1 < -20 || x0 > W + 20) continue;
+      const a = Math.max(-20, x0), b = Math.min(W + 20, x1), t = window.reducedEffects ? 0 : songPos;
+      g.save();
+      const gr = g.createLinearGradient(0, GROUND, 0, 40); gr.addColorStop(0, 'rgba(160,255,225,.42)'); gr.addColorStop(1, 'rgba(160,255,225,0)');
+      g.fillStyle = gr;   // soft at both ends
+      for (let k = 0; k < 5; k++) { g.globalAlpha = 0.2; const l = Math.max(a, x0 + k * 14), r = Math.min(b, x1 - k * 14); if (r > l) g.fillRect(l, 40, r - l, GROUND - 40); }
+      g.globalAlpha = 1;
+      g.beginPath(); g.rect(a, 30, b - a, GROUND - 26); g.clip();
+      g.lineCap = 'round';
+      for (let k = Math.floor((a - x0) / 46) - 1; x0 + k * 46 < b + 30; k++) {
+        const f = (((t * 0.55 + k * 0.377) % 1) + 1) % 1, x = x0 + k * 46 + Math.sin(f * 7 + k) * 7, y = GROUND - 6 - f * 235, fade = Math.sin(f * Math.PI);
+        g.globalAlpha = 0.75 * fade; g.strokeStyle = '#ffffff'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(x, y + 34); g.bezierCurveTo(x + 9, y + 22, x - 9, y + 12, x, y); if (k % 3 === 0) g.arc(x + 6, y, 6, Math.PI, Math.PI * 2.4); g.stroke();
+        if (k % 4 === 1) { g.globalAlpha = 0.9 * fade; g.fillStyle = '#6fe08a'; g.save(); g.translate(x + 16, y + 8); g.rotate(f * 9 + k); g.beginPath(); g.ellipse(0, 0, 7, 3.4, 0, 0, 6.283); g.fill(); g.restore(); }
+      }
+      g.restore();
+      // the vents: where to stand and tap
+      g.save(); g.fillStyle = '#2fd6a6'; g.strokeStyle = '#0d4a3c'; g.lineWidth = 2;
+      for (const hop of w.hops) { const c = xAt(hop.t), hw = B * 1.05; if (c < -60 || c > W + 60) continue; g.beginPath(); g.roundRect(c - hw, GROUND - 4, hw * 2, 9, 4); g.fill(); g.stroke(); g.strokeStyle = '#d8fff0'; for (let q = -2; q <= 2; q++) { g.beginPath(); g.moveTo(c + q * 13, GROUND - 1); g.lineTo(c + q * 13 + 5, GROUND + 3); g.stroke(); } g.strokeStyle = '#0d4a3c'; }
+      g.restore();
+    }
+  }
   let padFlight = null;
   function padStep() {
     if (padFlight) {
       const u = (songPos - padFlight.from) / padFlight.ob.air;
+      if (u >= 1 && padFlight.ob.heavy && !window.reducedEffects) {   // it lands like a stone
+        shake = Math.max(shake, 3.5);
+        for (let i = 0; i < 6; i++) particles.push({ x: player.x + B / 2, y: GROUND - 3, vx: (i - 2.5) * 44, vy: -40 - Math.random() * 50, l: 0.5, s: 4 + Math.random() * 3, hue: 262 });
+      }
+      if (u >= 1 && padFlight.ob.heavy && performance.now() / 1000 - tapAt >= JUMP_BUFFER / Math.min(1, gameRate)) isDown = false;   // the last tap's finger, still down
       if (u >= 1) { padFlight = null; player.y = GROUND - B; player.vy = 0; player.grounded = true; landAt = performance.now() / 1000; return false; }
       player.grounded = false; player.vy = u < 0.5 ? -1 : 1;
-      player.y = GROUND - B - PAD_H * 4 * u * (1 - u);
+      player.y = GROUND - B - (padFlight.ob.h || PAD_H) * 4 * u * (1 - u);
       return true;
     }
-    if (!player.grounded || lastGdir !== 1 || Math.abs(player.y + B - GROUND) > 2) return false;
+    if (!run.g.pad || !player.grounded || lastGdir !== 1 || Math.abs(player.y + B - GROUND) > 2) return false;
     const ob = level.find(o => o.type === 'pad' && o.usedAt === undefined && songPos >= o.t - 0.005 && songPos - o.t < 0.08);
     if (!ob) return false;
     ob.usedAt = songPos; padFlight = { ob, from: songPos };
@@ -1588,11 +2152,40 @@
     return true;
   }
   function drawFront(g) {
+    if (active() && run.heavy?.length) drawLoad(g);
     if (!active() || !run.g.ring) return;
     for (const ob of level) {
       if (ob.type !== 'ring') continue;
       const x = xAt(ob.t); if (x < -B * 2 || x > W + B * 2) continue;
       OBSTACLES.ring.drawFront(g, ob);
+    }
+  }
+  // The dash floor: arrows racing along the road, brighter as it is about to start.
+  // The slow floor: sticky blue, a wavy top, arrows that hold you back.
+  function drawDash(g) {
+    if (groove.on && active()) drawGroove(g);
+    if (run.hills && active()) drawTilt(g);
+    if (active()) { drawShock(g); drawHeavy(g); drawStopLine(g); }
+    drawWind(g);
+    for (const z of dashZones) {
+      const x0 = xAt(z.start), x1 = xAt(z.end); if (x1 < -20 || x0 > W + 20) continue;
+      const slow = z.boost < 0, col = slow ? { road: '#4a4fd6', edge: '#8ff0ff', arrow: '#cfeaff', line: '#1b1466' } : { road: '#ff7a2f', edge: '#ffd94a', arrow: '#fff6c0', line: '#5a1f08' };
+      const a = Math.max(-20, x0), b = Math.min(W + 20, x1), on = songPos >= z.start && songPos < z.end, wait = z.start - songPos;
+      const blink = wait > 0 && wait < 2 * run.p && !window.reducedEffects ? 0.75 + 0.25 * Math.cos(songPos / run.p * Math.PI * 2) : 1;
+      g.save(); g.beginPath(); g.rect(a, GROUND - 5, b - a, 34); g.clip();
+      g.globalAlpha = 0.95 * blink; g.fillStyle = col.road; g.fillRect(a, GROUND - 1, b - a, 26);
+      g.fillStyle = col.edge;
+      if (slow) { g.beginPath(); g.moveTo(a, GROUND + 6); for (let x = a; x <= b + 8; x += 8) g.lineTo(x, GROUND - 2 - 3 * Math.sin((x - x0) / 15 + (window.reducedEffects ? 0 : songPos * 2.5))); g.lineTo(b, GROUND + 6); g.closePath(); g.fill(); } else g.fillRect(a, GROUND - 5, b - a, 5);
+      g.fillRect(a, GROUND + 25, b - a, 3);
+      const step = 34, slide = window.reducedEffects ? 0 : (songPos * (slow ? -28 : 120)) % step;
+      g.strokeStyle = col.arrow; g.lineWidth = 6; const tip = slow ? -9 : 9; g.lineCap = 'round'; g.lineJoin = 'round';
+      const off = ((x0 % step) + step) % step;
+      for (let x = a - step * 2 + ((off - a % step) % step) + slide; x < b + step; x += step) { g.beginPath(); g.moveTo(x, GROUND + 5); g.lineTo(x + tip, GROUND + 12); g.lineTo(x, GROUND + 19); g.stroke(); }
+      g.restore();
+      // the edge you run onto
+      if (x0 > -20 && x0 < W + 20) { g.save(); const sign = slow ? 'SLOW ≪' : 'DASH ≫'; g.fillStyle = col.edge; g.globalAlpha = 0.35 * blink; g.fillRect(x0 - 3, GROUND - B * 2.6, 6, B * 2.6); g.globalAlpha = 1; g.font = 'italic 900 20px "Exo 2", sans-serif'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = col.line; g.strokeText(sign, x0, GROUND - B * 2.8); g.fillText(sign, x0, GROUND - B * 2.8); g.restore(); }
+      if (on && !z.shown && state === 'play') { z.shown = true; floats.push({ text: slow ? 'とろ〜ん…' : 'ビュン！', x: player.x + B / 2, y: player.y - 30, l: 1, c: slow ? '#8ff0ff' : '#ffd94a' }); rings.push({ r: B * 0.8, a: 0.7 }); if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} } }
+      if (!on && wait > 0) z.shown = false;
     }
   }
   const hidesPlayer = () => !!(rideState && rideState.phase === 'ride');
@@ -1621,9 +2214,68 @@
   function onJudge(kind) {
     if (!active()) return;
     lastJudge = { kind, at: songPos };
+    if (run.g.groove) grooveJudge(kind);
   }
   // A gimmick may add a result line and a bonus at the clear (none at the moment).
-  function onClear() { return null; }
+  function onClear() {
+    if (!run.g.groove) return null;
+    return { bonus: groove.top * 600, text: groove.top >= GROOVE_MAX ? '最高スピード MAX！' : `最高スピード Lv${groove.top}` };
+  }
+
+  // ---------- Groove course ----------
+  const GROOVE_MAX = 5, GROOVE_STEP = 0.12, GROOVE_NEED = 4;   // levels, speed per level, PERFECTs per level
+  const GROOVE_COL = ['#6f8cff', '#4ed6ff', '#5fffb0', '#ffe14a', '#ff9a3f', '#ff5fc8'];
+  function grooveReset() { Object.assign(groove, { on: !!run.g.groove, v: 1, extra: 0, points: 0, level: 0, top: 0, upAt: -9, downAt: -9 }); }
+  function grooveJudge(kind) {
+    if (kind === 'miss') { grooveDrop(); return; }
+    groove.points = Math.min(GROOVE_MAX * GROOVE_NEED, groove.points + ({ perfect: 1, great: 0.6, good: 0.2 }[kind] || 0));
+    const level = Math.floor(groove.points / GROOVE_NEED + 1e-6);
+    if (level <= groove.level) return;
+    groove.level = level; groove.top = Math.max(groove.top, level); groove.upAt = songPos;
+    floats.push({ text: level >= GROOVE_MAX ? 'MAX SPEED!!' : 'ビュン' + '！'.repeat(level), x: player.x + B / 2, y: player.y - 34, l: 1.1, c: GROOVE_COL[level] });
+    rings.push({ r: B * 0.8, a: 0.8 }); if (level >= GROOVE_MAX) shake = Math.max(shake, 6);
+    score += 100 * level;
+    if (navigator.vibrate) { try { navigator.vibrate(12 + level * 4); } catch (e) {} }
+  }
+  function grooveDrop() {
+    if (groove.level > 0) { groove.downAt = songPos; floats.push({ text: 'プシュ〜…', x: player.x + B / 2, y: player.y - 30, l: 1, c: '#c9d2ff' }); }
+    groove.level = 0; groove.points = 0;
+  }
+  // The speed follows the level softly: nothing on screen may jump.
+  function grooveStep(dt) {
+    const to = 1 + groove.level * GROOVE_STEP, d = to - groove.v;
+    groove.v += Math.sign(d) * Math.min(Math.abs(d), dt * (d > 0 ? 0.3 : 0.6));
+    groove.extra += (groove.v - 1) * dt;
+  }
+  // The road lights up with the level; at MAX it turns rainbow. Behind it a row of
+  // equaliser bars beats along.
+  function drawGroove(g) {
+    const lv = groove.level, k = Math.max(0, 1 - (songPos - groove.upAt) / 0.5), t = window.reducedEffects ? 0 : songPos;
+    const beat = window.reducedEffects ? 0.5 : Math.exp(-4 * (((songPos % run.p) + run.p) % run.p) / run.p);
+    g.save();
+    if (lv > 0) for (let i = 0; i * 26 < W + 26; i++) {
+      const h = (10 + lv * 9) * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + t * 3))) * (0.6 + 0.6 * beat);
+      g.globalAlpha = 0.2 + lv * 0.05; g.fillStyle = lv >= GROOVE_MAX ? `hsl(${(i * 24 + t * 160) % 360},95%,65%)` : GROOVE_COL[lv]; g.fillRect(i * 26, GROUND - h, 19, h);
+    }
+    g.globalAlpha = 0.85;
+    if (lv >= GROOVE_MAX) { const gr = g.createLinearGradient(0, 0, W, 0); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 200) % 360},95%,62%)`); g.fillStyle = gr; } else g.fillStyle = GROOVE_COL[lv];
+    g.fillRect(0, GROUND - 4, W, 8 + lv * 3 + k * 10);
+    g.globalAlpha = 0.9; g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+    const step = 90, off = -((songX(songPos) * SPEED) % step);
+    for (let x = off; x < W + step; x += step) for (let n = 0; n < Math.max(1, Math.ceil(lv / 2)); n++) { g.beginPath(); g.moveTo(x + n * 11, GROUND + 14); g.lineTo(x + n * 11 + 7, GROUND + 20); g.lineTo(x + n * 11, GROUND + 26); g.stroke(); }
+    g.restore();
+  }
+  function drawGrooveGauge(g) {
+    const lv = groove.level, part = groove.points / GROOVE_NEED - lv, x = 18, y = 66, w = 30, max = lv >= GROOVE_MAX, t = window.reducedEffects ? 0 : songPos;
+    g.save(); g.fillStyle = '#10132ce8'; g.strokeStyle = GROOVE_COL[lv]; g.lineWidth = 2; roundRect(x, y, GROOVE_MAX * (w + 4) + 16, 44, 12); g.fill(); g.stroke();
+    g.fillStyle = GROOVE_COL[lv]; g.font = 'italic 900 15px "Exo 2", "M PLUS 1p", sans-serif'; g.textAlign = 'left'; g.fillText(max ? 'MAX SPEED!!' : `SPEED Lv${lv}`, x + 10, y + 18);
+    for (let i = 0; i < GROOVE_MAX; i++) {
+      const bx = x + 10 + i * (w + 4), f = i < lv ? 1 : i === lv ? part : 0;
+      g.fillStyle = '#ffffff22'; roundRect(bx, y + 25, w, 10, 5); g.fill();
+      if (f > 0.02) { g.fillStyle = max ? `hsl(${(i * 50 + t * 200) % 360},95%,65%)` : GROOVE_COL[i + 1]; roundRect(bx, y + 25, Math.max(6, w * f), 10, 5); g.fill(); }
+    }
+    g.restore();
+  }
 
   const inSabi = () => !!(run.sabi && songPos >= run.sabi.start && songPos < run.sabi.end);
   const mult = () => (active() && state === 'play' && !practice && inSabi()) ? 2 : 1;
@@ -1640,18 +2292,6 @@
     grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(2,3,10,0.9)');
     g.fillStyle = grd; g.fillRect(0, 0, r * 2, r * 2);
     darkBake = { sc, c }; return c;
-  }
-  // Red vignette for MOGU's bite warning, baked once per screen size.
-  let edgeBake = null;
-  function dangerEdge() {
-    const sc = typeof SC === 'number' && SC > 0 ? SC : 1, w = Math.ceil(W), key = sc + ':' + w;
-    if (edgeBake && edgeBake.key === key) return edgeBake.c;
-    const c = document.createElement('canvas'); c.width = Math.ceil(w * sc / 2); c.height = Math.ceil(DH * sc / 2);
-    const g = c.getContext('2d'); g.scale(c.width / w, c.height / DH);
-    const grd = g.createRadialGradient(w / 2, DH / 2, DH * 0.45, w / 2, DH / 2, Math.hypot(w, DH) / 2);
-    grd.addColorStop(0, 'rgba(255,40,70,0)'); grd.addColorStop(1, 'rgba(255,40,70,0.75)');
-    g.fillStyle = grd; g.fillRect(0, 0, w, DH);
-    edgeBake = { key, c }; return c;
   }
   function inDark() {
     let a = 0;
@@ -1684,6 +2324,10 @@
       } else if (songPos < z.start) sabiShown = false;
     }
     // Darkness with a small light around the player; obstacles flash on the beat.
+    if (groove.on) drawGrooveGauge(g);
+    if (run.hills) drawTiltSign(g);
+    drawStop(g);
+    drawShout(g);
     const dark = inDark();
     if (dark > 0) {
       // Easy on the eyes: the outlines never go fully dark, swell softly on the
@@ -1702,7 +2346,7 @@
       g.restore();
       g.save(); g.lineWidth = 2.5; g.lineJoin = 'round'; g.strokeStyle = `rgba(255,214,170,${(0.32 + 0.43 * flash) * dark})`;
       for (const ob of level) {
-        const dx = (ob.t - songPos) * SPEED; if (dx < -W * 0.4 || dx > W) continue;
+        const dx = runDX(ob.t); if (dx < -W * 0.4 || dx > W) continue;
         const parts = obstacleRects(ob);
         for (const s of parts.spikes) { g.beginPath(); g.moveTo(s.x, s.y + s.h); g.lineTo(s.x + s.w / 2, s.y); g.lineTo(s.x + s.w, s.y + s.h); g.closePath(); g.stroke(); }
         for (const bl of parts.blocks) g.strokeRect(bl.x, bl.y, bl.w, bl.h);
@@ -1834,47 +2478,27 @@
     // Mogu Mogu: the mouth behind the player.
     if (run.g.mogu) {
       chaseShow += (chase - chaseShow) * 0.1;
-      const mx = player.x - B * 3.2 + chaseShow * B * 0.95, my = GROUND - B * 1.3;
-      const beatPh = (songPos % run.p) / run.p, open = 0.35 + 0.35 * Math.abs(Math.sin(beatPh * Math.PI));
+      const m = moguPose(), R = MOGU_R;
       g.save();
       if (lastGdir === -1) { g.translate(0, DH); g.scale(1, -1); }   // on the ceiling with the player in a flip zone
-      // Each MISS brings the green Cosmii closer, and it lunges forward on the beat.
-      const R = B * 1.5, nb = nextBite(), warn = nb ? Math.max(0, 1 - (nb.t - songPos) / (2 * run.p)) : 0;
-      const snap = biteFx ? Math.max(0, 1 - (songPos - biteFx.at) / 0.35) : 0;
-      let lunge = Math.abs(Math.sin(beatPh * Math.PI)) * (1 - warn * 0.8);
-      const near = Math.min(1, chaseShow / 2.2), x0 = -R * 0.3, x1 = player.x - B * 0.5 - R * 1.15;
-      // Winding up for a bite: it pulls back a little; the bite throws it forward to the player.
-      const cx = x0 + (x1 - x0) * near + lunge * B * 0.55 - warn * B * 0.4 + snap * Math.max(B, player.x - (x0 + (x1 - x0) * near) - R * 0.6), cy = GROUND - R - lunge * B * 0.2;
-      if (!window.reducedEffects) {   // speed lines behind it
-        g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.lineCap = 'round';
-        for (let k = 0; k < 3; k++) { const y = cy - R * 0.4 + k * R * 0.4, l = B * (0.5 + 0.5 * lunge); g.beginPath(); g.moveTo(cx - R * 1.1 - l, y); g.lineTo(cx - R * 1.1, y); g.stroke(); }
-        g.lineCap = 'butt';
-      }
-      // Running: munching on the beat (もぐもぐ). Warning: "あーん", leaning in with arms out. Bite: mouth shut.
-      drawMoguSide(g, cx, cy, R, lunge, warn > 0 ? Math.min(1, 0.5 + warn) : snap > 0 ? 0 : 0.15 + 0.35 * Math.abs(Math.sin(beatPh * Math.PI)), songPos, warn > 0 ? Math.min(1, warn * 1.5) : snap);
-      if (warn > 0.15 && state === 'play') {
-        g.fillStyle = '#ff3355'; g.font = '900 15px "M PLUS 1p", sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#ffffff';
-        const ty = cy - R * 1.75; g.strokeText('あーん', Math.max(34, cx + R * 0.4), ty); g.fillText('あーん', Math.max(34, cx + R * 0.4), ty); g.textAlign = 'left';
-      }
-      // The bite's cue at the player's feet: a red ring closing in, landing on the beat.
-      if (nb && warn > 0 && state === 'play') {
-        const fx = player.x + B / 2, left = nb.t - songPos, rr = 10 + Math.max(0, left) * 70;
-        g.strokeStyle = left < 0.06 ? '#ffffff' : '#ff3355'; g.lineWidth = 3.5;
-        g.beginPath(); g.ellipse(fx, GROUND + 6, rr, rr * 0.4, 0, 0, 6.283); g.stroke();
-        g.fillStyle = '#ff3355'; g.font = '900 15px "M PLUS 1p", sans-serif'; g.textAlign = 'center';
-        g.lineWidth = 3; g.strokeStyle = '#ffffff'; g.strokeText('ガブッ！', fx, GROUND + 34); g.fillText('ガブッ！', fx, GROUND + 34); g.textAlign = 'left';
+      if (m.bite && state === 'play') drawBiteMark(g, m.bite);
+      g.fillStyle = 'rgba(20,30,50,.22)'; g.beginPath(); g.ellipse(m.x, GROUND + 3, R * (0.95 - m.up / 160), 7, 0, 0, 6.283); g.fill();
+      // drawn from its feet: it crouches, stretches and tips over them
+      g.save(); g.translate(m.x, GROUND - m.up); g.rotate(m.tip); g.scale(2 - m.sy, m.sy); g.translate(0, -R * 1.02);
+      drawMogu(g, 0, 0, R, m.mouth, m.up < 12);
+      g.restore();
+      if (m.bite) drawThrow(g, m.bite, m);
+      if (m.bite && m.u < 1.7 && state === 'play') {
+        const go = m.u >= 1, k = 1 + 0.4 * Math.exp(-(m.u % 1) * 7), x = m.x + R * (go ? 1.7 : 1.35), y = GROUND - R * (go ? 3.3 : 2.95);
+        g.save(); g.translate(x, y); g.rotate(-0.07); g.scale(k, k); g.font = `italic 900 ${go ? 28 : 22}px "M PLUS 1p", sans-serif`; g.textAlign = go ? 'center' : 'left'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#ffffff'; g.fillStyle = go ? '#ff3355' : '#ff8a2e';
+        const t = go ? 'えいっ！' : 'せーの…'; g.strokeText(t, 0, 0); g.fillText(t, 0, 0); g.restore();
       }
       g.restore();
-      // Close behind you: the screen's edges pulse red with the beat.
-      if (warn > 0 && state === 'play') {   // a bite is coming: the edges pulse red
-        const a2 = Math.min(1, warn * 1.4) * (0.35 + 0.35 * Math.abs(Math.sin(beatPh * Math.PI)));
-        g.save(); g.globalAlpha = a2; g.drawImage(dangerEdge(), 0, 0, W, DH); g.restore();
-      }
       // The rule, at the start only.
       if ((state === 'play' || state === 'ready') && songPos < 6) {
         g.textAlign = 'center'; g.font = '800 14px "M PLUS 1p", sans-serif'; g.lineWidth = 3; g.strokeStyle = '#2a1650'; g.fillStyle = '#ffffff';
         const my = lastGdir === -1 ? GROUND - 90 : 104;
-        g.strokeText('「ガブッ」の拍で跳んでかわそう', W / 2, my); g.fillText('「ガブッ」の拍で跳んでかわそう', W / 2, my); g.textAlign = 'left';
+        g.strokeText('MOGUの星が来たら、赤い ♪ でジャンプ！', W / 2, my); g.fillText('MOGUの星が来たら、赤い ♪ でジャンプ！', W / 2, my); g.textAlign = 'left';
       }
     }
   }
@@ -1896,13 +2520,10 @@
       }
       else if (key === 'stairs') { [['#2ec8bb', 1], ['#2f4bb8', 2], ['#e04436', 3]].forEach(([c, l], i) => { g.fillStyle = c; g.beginPath(); g.roundRect(-B * 0.6 + i * B * 0.4, B * 0.5 - l * B * 0.3, B * 0.38, l * B * 0.3, 4); g.fill(); g.strokeStyle = OUTL; g.lineWidth = 2; g.stroke(); }); }
       else if (key === 'prize') {
-        if (!window.worldSkins?.drawArt(g, 'catch', 'leek.png', -B * 0.55, -B * 0.62, B * 1.1, B * 1.24)) {
-          g.fillStyle = '#7df'; g.strokeStyle = OUTL; g.lineWidth = 2;
-          g.beginPath(); g.arc(0, 0, B * 0.4, 0, 7); g.fill(); g.stroke();
-        }
+        g.drawImage(fallenStar(B * 1.3), -B * 0.65, -B * 0.65, B * 1.3, B * 1.3);
       }
       else if (key === 'arm') drawArm(g, 0, B * 0.1, true);
-      else if (key === 'mogu') { g.translate(-B * 0.05, 0); drawMoguSide(g, 0, 0, B * 0.5, 1, 1, 0); }
+      else if (key === 'mogu') drawMogu(g, 0, B * 0.1, B * 0.5, 1.2, false);
       else if (key === 'match') { g.drawImage(tileBlock('plain'), -B * 0.5, -B * 0.5, B, B); }
       else if (key === 'dark') { g.fillStyle = '#1e0b40'; g.beginPath(); g.roundRect(-B * 0.55, -B * 0.55, B * 1.1, B * 1.1, 8); g.fill(); g.strokeStyle = '#ffe2c4'; g.lineWidth = 2; g.beginPath(); g.moveTo(-B * 0.3, B * 0.3); g.lineTo(0, -B * 0.3); g.lineTo(B * 0.3, B * 0.3); g.closePath(); g.stroke(); }
       else if (key === 'jelly') {
@@ -1915,12 +2536,21 @@
           g.fillStyle = '#ff9df0'; g.beginPath(); g.arc(0, 0, B * 0.45, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
         }
       }
+      else if (key === 'groove') { ['#4ed6ff', '#5fffb0', '#ffe14a', '#ff9a3f', '#ff5fc8'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.roundRect(-19 + i * 8, 16 - 7 * (i + 1), 6, 7 * (i + 1), 2); g.fill(); }); }
+      else if (key === 'shock') { g.save(); g.translate(0, 3); drawVolt(g, 0.62); g.restore(); }
+      else if (key === 'heavy') { g.save(); g.translate(0, 4); drawWeight(g, 19, '100t', 11); g.restore(); }
+      else if (key === 'stop') { ['#ff4f6d', '#ffb02e', '#ffe14a'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(-14 + i * 14, 0, 6.5, 0, 6.283); g.fill(); }); }
+      else if (key === 'tilt') { g.save(); g.rotate(0.35); g.fillStyle = '#ff9a3f'; g.beginPath(); g.roundRect(-20, 4, 40, 7, 3); g.fill(); g.fillStyle = '#ff4f6d'; g.beginPath(); g.arc(0, -5, 8, 0, 6.283); g.fill(); g.restore(); }
+      else if (key === 'wind') { g.lineCap = 'round'; g.lineWidth = 6; for (const [x, h, c] of [[-13, 12, '#6fe0c0'], [0, 20, '#2fd6a6'], [13, 12, '#6fe0c0']]) { g.strokeStyle = c; g.beginPath(); g.moveTo(x, 18); g.bezierCurveTo(x + 8, 8, x - 8, 0, x, -h + 4); g.stroke(); g.beginPath(); g.moveTo(x - 6, -h + 8); g.lineTo(x, -h); g.lineTo(x + 6, -h + 8); g.stroke(); } }
+      else if (key === 'slow') { g.lineCap = 'round'; for (const [x, c] of [[-12, '#8ff0ff'], [0, '#6f8cff'], [12, '#4a4fd6']]) { g.strokeStyle = c; g.lineWidth = 8; g.beginPath(); g.moveTo(x + 6, -12); g.lineTo(x - 6, 0); g.lineTo(x + 6, 12); g.stroke(); } }
+      else if (key === 'dash') { g.lineCap = 'round'; for (const [x, c] of [[-12, '#ffd94a'], [0, '#ff9a3f'], [12, '#ff5f2f']]) { g.strokeStyle = c; g.lineWidth = 8; g.beginPath(); g.moveTo(x - 6, -12); g.lineTo(x + 6, 0); g.lineTo(x - 6, 12); g.stroke(); } }
       else if (key === 'cake') { g.fillStyle = '#f7d9a8'; g.fillRect(-B * 0.4, -B * 0.05, B * 0.8, B * 0.35); g.fillStyle = '#fff'; g.fillRect(-B * 0.4, -B * 0.2, B * 0.8, B * 0.16); g.strokeStyle = OUTL; g.lineWidth = 2; g.strokeRect(-B * 0.4, -B * 0.2, B * 0.8, B * 0.5); g.fillStyle = '#e8364a'; g.beginPath(); g.arc(0, -B * 0.28, B * 0.1, 0, 7); g.fill(); }
       g.restore();
     },
     // Bake what a run may need later (3Match: every block colour, lit or not).
-    prewarm() { if (run.g?.match) for (const k of ['plain', ...TILE_FACES]) tileBlock(k); if (run.dark?.length) darkLight(); if (run.g?.mogu) dangerEdge(); },
+    prewarm() { if (run.g?.match) for (const k of ['plain', ...TILE_FACES]) tileBlock(k); if (run.dark?.length) darkLight(); if (run.g?.mogu) { bakeMogu(MOGU_R); moguStar(); } },
     inspect: () => ({ sabi: run.sabi, inSabi: inSabi(), chase, carrying: !!carry, riding: rideState?.phase || null, bouncing: !!bounce, matches, aim: rideState?.aim ?? null, dark: inDark(), p: run.p, sections: run.sections.slice(), biteTimes: (run.bites || []).map(b => b.t), bitesOn: (run.bites || []).filter(b => b.on).length }),
+    drawDash, coyote, moguPose: () => moguPose(), thrown: () => { const b = throwNow(); return b ? { ...thrownStar(b, moguPose()), b } : null; }, bite: () => run.g?.mogu ? run.bites.find(b => b.on && songPos > b.t - 2.1 * run.p && songPos < b.t + 0.5) : null, shocks: () => run.shock || [], heavyNow, heavies: () => run.heavy || [], tiltBegin, stops: () => run.stop || [], hills: () => run.hills, slope: t => run.hills ? slopeAt(run.hills, t) : 0, grooveDrop, onJump, wind: () => run.wind || [],
     WORLDS, PLAN,
   };
 })();

@@ -67,6 +67,7 @@ const server = http.createServer((req, res) => {
       update(0, 1);
       const multipliedCoins = coinRun;
       const stateBeforeProtectedHit = state;
+      stageIdx = 6;   // stages 1-5 cannot be failed
       die();
       return { firstActivation, multipliedCoins, stateBeforeProtectedHit, stateAfterProtectedHit: state };
     });

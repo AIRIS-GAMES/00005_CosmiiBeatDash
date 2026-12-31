@@ -172,6 +172,7 @@
 <link rel="stylesheet" href="cosmii-guide.css">
 <link rel="stylesheet" href="cosmii-bond.css">
 <link rel="stylesheet" href="cosmii-capsule.css">
+<link rel="stylesheet" href="cosmii-talk.css">
 </head>
 <body>
 <div id="splash" class="overlay"></div>
@@ -259,11 +260,56 @@ const JUMP_T = 0.5, JUMP_H = 2.05 * B;
 const V0 = 4 * JUMP_H / JUMP_T, GRAV = 2 * V0 / JUMP_T;
 const HOLD_MAX = 0.18, HOLD_GRAV = 0.46;
 const JUMP_BUFFER = 0.15;          // 先行入力: タップを覚えておく秒数
+// HARD plays the same course 1.2x faster, so a hand that is late by the same time is later on
+// the course. This much of a block's front (in seconds of running) is forgiven there.
+const HARD_GRACE = 0.032;
 const COYOTE = 0.15;               // 足場から落ちはじめて、まだ跳べる秒数
 const LEAD = 0.9, TAP_OFFSET = 0.25;
 const CEIL = DH - GROUND;          // 重力反転ゾーンの天井位置(上下ミラー対称)
 const REVIVE_COST = 50;            // コンティニュー費用(コイン)
 let SPEED = 380;
+// Dash and slow floors (stage-gimmicks.js `dash`, `slow`): inside a zone the course moves
+// faster (boost > 0) or slower (boost < 0) while
+// the song, the taps and the jumps stay exactly as they are. songX(t) is the distance run
+// at song time t, in seconds of normal running; runDX(t) the pixels from Cosmii to time t.
+let dashZones = [];
+const DASH_RAMP = 0.3;   // speeding up and slowing down (s)
+const dashArea = u => u <= 0 ? 0 : u < DASH_RAMP ? u * u / (2 * DASH_RAMP) : u - DASH_RAMP / 2;
+// The groove course (stage-gimmicks.js `groove`): the running speed is the player's own,
+// v times normal now; extra is the distance gained so far.
+const groove = { on: false, v: 1, extra: 0 };
+// Full stops and hills (stage-gimmicks.js `stop`, `tilt`). A stop: the road halts at
+// `start` and shoots off at `go`. Hills: roadX is the distance table of the whole song.
+const bend = { on: false, stops: [], roadX: null };
+const ROAD_DT = 0.01;
+const trap = (t, a, b, r1, r2) => {   // area so far of a speed bump of height 1: up in r1, down in the last r2
+  if (t <= a) return 0;
+  const u = Math.min(t, b), up = Math.min(u - a, r1), down = Math.max(0, u - (b - r2));
+  return up * up / (2 * r1) + Math.max(0, u - a - r1) - down * down / (2 * r2);
+};
+function bendX(t) {
+  let x = 0;
+  for (const s of bend.stops) x += 1.15 * trap(t, s.go, s.go + 1.25, 0.12, 0.6) - trap(t, s.start, s.go + 0.12, 0.15, 0.12);
+  if (bend.roadX && t > 0) { const a = bend.roadX, u = Math.min(a.length - 1.001, t / ROAD_DT), i = Math.floor(u); x += a[i] + (a[i + 1] - a[i]) * (u - i); }
+  return x;
+}
+function setBend(built) {
+  bend.stops = built.stop || []; bend.roadX = built.roadX || null; bend.on = !!(bend.stops.length || bend.roadX);
+}
+function songX(t) {
+  let x = t;
+  for (const z of dashZones) x += z.boost * (dashArea(t - z.start) - dashArea(t - z.end + DASH_RAMP));
+  if (groove.on) x += groove.extra + (t - songPos) * (groove.v - 1);
+  if (bend.on) x += bendX(t);
+  return x;
+}
+const runDX = t => (dashZones.length || groove.on || bend.on ? songX(t) - songX(songPos) : t - songPos) * SPEED;
+// How far into full dash we are now, 0..1 (a slow floor: 0).
+function dashNow() {
+  for (const z of dashZones) if (z.boost > 0 && songPos > z.start && songPos < z.end) return Math.min(1, (songPos - z.start) / DASH_RAMP, (z.end - songPos) / DASH_RAMP);
+  if (bend.on) { const v = (songX(songPos + 0.02) - songX(songPos - 0.02)) / 0.04; if (v > 1.05) return Math.min(1, (v - 1) / 0.6); }
+  return groove.on ? Math.min(1, (groove.v - 1) / 0.6) : 0;
+}
 
 const ORIGINAL_SONGS = ['Asset/stage01.mp3', 'Asset/stage2.mp3', 'Asset/stage03.mp3'];
 const SONGS = ['Asset/bgm1.mp3', 'Asset/bgm2.mp3', 'Asset/bgm3.mp3', 'Asset/bgm4.mp3'];
@@ -274,13 +320,18 @@ const LEGACY_NSTAGE = 10;
 // 2-3 minutes, cut on a downbeat so the stages still grow step by step.
 const STAGE_LENGTHS = [null, null, null, null, null, null, 30, 34, 37, 40,
   45, 60, 75, 90, 105, 115, 125, 135, null, null];
-const NSTAGE = 20;
+const NSTAGE = 30;
+// Stages 21-30 start a step easier than stage 20 (the first big medley) and climb to the finale.
+const LATE_DIFF = [0.5, 1], LATE_SPEED = [440, 520];
+const lateRamp = ([a, b], i) => a + (b - a) * (i - 20) / (NSTAGE - 21);
 const STAGES = Array.from({ length: NSTAGE }, (_, i) => ({
   name: 'STAGE ' + (i + 1),
   file: i < LEGACY_NSTAGE ? ORIGINAL_SONGS[i % ORIGINAL_SONGS.length] : SONGS[(i - LEGACY_NSTAGE) % SONGS.length],
-  hue: HUES[i],
-  speed: i < LEGACY_NSTAGE ? 350 + i * 10 : 450 + (i - LEGACY_NSTAGE) * 6,
-  diff: i / (NSTAGE - 1),
+  hue: (HUES[i % HUES.length] + Math.floor(i / HUES.length) * 9) % 360,
+  // Stages 1-20 keep the speed and difficulty they were tuned with (the plan in
+  // stage-gimmicks.js overrides single stages, e.g. the tutorial stages 1-5).
+  speed: i < LEGACY_NSTAGE ? 350 + i * 10 : i < 20 ? 450 + (i - LEGACY_NSTAGE) * 6 : Math.round(lateRamp(LATE_SPEED, i)),
+  diff: i < 20 ? i / 19 : lateRamp(LATE_DIFF, i),
   // Target play length in seconds (null = whole song). Stages 1-10 use 23-31s
   // songs; the long songs are cut so stage 11 is not suddenly six times longer.
   length: STAGE_LENGTHS[i] ?? null,
@@ -307,6 +358,10 @@ const SKINS = [
   { n: 'PINK',   src: 'Asset/world/cast-neon/pink.png', need: 3, effect: 'coin',   desc: 'コインを引き寄せる' },
   { n: 'GREEN',  src: 'Asset/world/cast-neon/green.png', need: 5, effect: 'hold',   desc: '長押しジャンプを強化' },
   { n: 'PURPLE', src: 'Asset/world/cast-neon/purple.png', need: 7, effect: 'shield', desc: 'ミスを1回ガード' },
+  // Rare Cosmii: only from the capsule machine (cosmii-capsule.js), at tiny odds. Each has two or three perks.
+  { n: 'GOLD',    id: 'gold',    rare: true, src: 'Asset/world/cast-neon/gold.png', need: Infinity, effect: ['score', 'coin'], desc: '得点 +10%・コイン吸引' },
+  { n: 'NIGHT',   id: 'night',   rare: true, src: 'Asset/world/cast-neon/night.png', need: Infinity, effect: ['judge', 'hold'], desc: '判定やさしく・長押し強化' },
+  { n: 'RAINBOW', id: 'rainbow', rare: true, src: 'Asset/world/cast-neon/rainbow.png', need: Infinity, effect: ['score', 'coin', 'shield'], desc: '得点 +10%・コイン吸引・1回ガード' },
 ];
 
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -393,8 +448,24 @@ function toast(msg, type) {
 // ============ セーブデータ ============
 const best = i => +(localStorage.getItem('rdash_best_' + i) || 0);
 const setBest = (i, p) => { if (i < NSTAGE && p > best(i)) localStorage.setItem('rdash_best_' + i, p); };
-let runRecordMode = 'normal';
-const recordKey = (kind,i,mode='normal') => `rdash_v2_${mode}_${kind}_${i}`;
+// Speed modes: the same course and song, normal or played faster (the music's playback
+// rate, which everything else follows). Clears count for every mode; high scores and
+// ranks are kept per mode (recordKey). The daily stage and the practice are always normal.
+const SPEED_MODES = { normal: 1, hard: 1.2 };
+let speedMode = (() => { try { const m = localStorage.getItem('rdash_speed_mode'); return Object.hasOwn(SPEED_MODES, m || '') ? m : 'normal'; } catch (e) { return 'normal'; } })();
+let runRecordMode = 'normal', gameRate = 1;
+function applySpeedMode() {
+  runRecordMode = stageIdx < NSTAGE && !window.cosmiiTutorial?.active ? speedMode : 'normal';
+  gameRate = SPEED_MODES[runRecordMode];
+}
+function setSpeedMode(m) {
+  if (!Object.hasOwn(SPEED_MODES, m) || state === 'play' || state === 'paused') return;
+  speedMode = m; try { localStorage.setItem('rdash_speed_mode', m); } catch (e) {}
+  if (state === 'ready') applySpeedMode();
+}
+// Stages 1-6 got new, much easier charts (tutorial stages): their high scores start
+// fresh under v3 (an old one could never be beaten). Clears and ranks are kept.
+const recordKey = (kind,i,mode='normal') => `rdash_${kind === 'hs' && i < 6 ? 'v3' : 'v2'}_${mode}_${kind}_${i}`;
 // Ghost runs were recorded but never drawn; free the space they used once.
 try { if (!localStorage.getItem('rdash_ghosts_cleared')) {
   for (const k of Object.keys(localStorage)) if (/^rdash_v3beat_.*_ghost_\d+$/.test(k)) localStorage.removeItem(k);
@@ -417,9 +488,17 @@ const spendCoins = n => { const t = totalCoins(); if (t < n) return false;
   localStorage.setItem('rdash_coins', t - n); return true; };
 const skinBought = j => localStorage.getItem('rdash_skinbuy_' + j) === '1';
 const skinPrice = j => SKINS[j].need * 100;
-const skinUnlocked = j => devUnlock || clearedCount() >= SKINS[j].need || skinBought(j);
+// Rare ones are owned through the capsule save ("cos-<id>"); parsed again only when it changed.
+let rareRaw = null, rareOwned = [];
+const rareUnlocked = j => {
+  const raw = localStorage.getItem('cosmii_capsule_v1');
+  if (raw !== rareRaw) { rareRaw = raw; try { rareOwned = JSON.parse(raw || '{}').owned; } catch (e) { rareOwned = []; } if (!Array.isArray(rareOwned)) rareOwned = []; }
+  return rareOwned.includes('cos-' + SKINS[j].id);
+};
+const skinUnlocked = j => devUnlock || (SKINS[j].rare ? rareUnlocked(j) : clearedCount() >= SKINS[j].need || skinBought(j));
+if (SKINS[skinIdx]?.rare && !skinUnlocked(skinIdx)) skinIdx = 0;   // a rare Cosmii is only ever played after the gacha gave it
 const currentSkin = () => SKINS[Math.max(0, Math.min(SKINS.length - 1, skinIdx))] || SKINS[0];
-const skinEffect = name => currentSkin().effect === name;
+const skinEffect = name => { const e = currentSkin().effect; return e === name || (Array.isArray(e) && e.includes(name)); };
 let bootDone = false;
 
 // ============ GameAnalytics ============
@@ -670,6 +749,9 @@ const OBSTACLES = {
 const SILHOUETTES = Object.keys(OBSTACLES).filter(k => OBSTACLES[k].unlock !== undefined);
 const obSpan = ob => ob.span || 0;
 const obNear = (ob, sec) => Math.abs(ob.t - songPos) <= sec + obSpan(ob);
+// Tutorial stages (1-5): wider timing and orb reach; a hit never ends the run (cosmii-guide.js).
+const LESSON_BOOST = 1.35;
+const lessonOf = i => STAGES[i]?.gimmick?.lesson || null;
 const isFreeNote = ob => !!(ob.free || OBSTACLES[ob.type]?.free);
 // Score/coin multiplier from a stage gimmick (the chorus highlight doubles).
 const gimmickMult = () => window.stageGimmicks?.mult() || 1;
@@ -883,6 +965,8 @@ function refreshMenu() {
       im.alt = '';
       b.appendChild(im);
       b.onclick = () => { skinIdx = j; localStorage.setItem('rdash_skin', j); gaDesign('Skin:Select:' + s.n, 1); refreshMenu(); };
+    } else if (s.rare) {
+      b.onclick = () => window.cosmiiCapsule?.openMachine(b);
     } else {
       const price = skinPrice(j);
       b.onclick = () => {
@@ -968,7 +1052,7 @@ async function selectStage(i) {
 function setupRun(i, buf, bts) {
   window.cosmiiPower?.reset();
   window.cosmiiCharacterMotion?.reset();
-  stageIdx = i;
+  stageIdx = i; applySpeedMode();
   const cfg = STAGES[i];
   buffer = buf; beats = RHYTHM_BEATS[cfg.file]?.beats || bts;
   setMusicTrack(AUDIO_TRACKS[cfg.file]);   // 曲ごとの実効ピークを揃える再生ゲインも同時に適用
@@ -976,6 +1060,7 @@ function setupRun(i, buf, bts) {
   SPEED = cfg.speed;
   const built = buildLevel(beats, duration, cfg.seed || (i + 1), cfg.diff, cfg.gimmick || null);
   level = built.obs; coinDefs = built.coins;
+  dashZones = built.dash || []; setBend(built);
   window.stageGimmicks?.setup(built, cfg);
   flipZones = built.zones; orbDefs = built.orbs;
   coinsLive = coinDefs.map(c => ({ ...c, got: false }));
@@ -1223,6 +1308,7 @@ function startAttempt(offset = 0) {
   else { countdown = null; playTrack(offset, LEAD, offset===0); }
   state = 'play';
   if (offset === 0) {
+    if (!practice) window.beatPSF?.event('speed_play', runRecordMode, dailyMode() ? 'daily' : 's' + String(stageIdx + 1).padStart(2, '0'));
     gaProgress('Start');
     gaDesign('Run:Start:' + gaStageId(), attempts);
   } else {
@@ -1470,8 +1556,12 @@ function clearStage() {
       isNewBest=setDailyScore(score);
       if (isNewBest) extra.push('🏆 DAILY BEST!');
     } else {
-      const before = clearedCount();
+      const before = clearedCount(), firstClear = best(stageIdx) < 100;
       setBest(stageIdx, 100);
+      if (firstClear && window.cosmiiCapsule?.ticketStages.includes(stageIdx + 1)) {
+        extra.push('🎟 ガチャチケット +1');
+        unlocks.push('<span class="result-unlock" aria-label="ガチャチケットを1枚もらいました"><i aria-hidden="true">🎟</i>ガチャチケット<small>+1</small></span>');
+      }
       const after = clearedCount();
       const newHS = setHiScore(stageIdx, score);
       isNewBest=newHS;
@@ -1505,7 +1595,7 @@ function clearStage() {
   $('cleartitle').dataset.artClear=String(!practice);
   // Result card in three columns, played in by the clear sequence (clearSequence): judgement bars | accuracy ring with
   // the rank badge stuck to it | score, NEW BEST, coins and unlock badges. Numbers carry their final value in data-n.
-  const stageLabel = STAGES[stageIdx].name + (STAGES[stageIdx].title ? '「' + STAGES[stageIdx].title + '」' : '');
+  const stageLabel = STAGES[stageIdx].name + (STAGES[stageIdx].title ? '「' + STAGES[stageIdx].title + '」' : '') + (runRecordMode === 'normal' ? '' : ' · ' + runRecordMode.toUpperCase());
   const accPct = Math.round(acc * 100), miss = Math.max(0, notes - runStats.p - runStats.g - runStats.o);
   $('clearstats').innerHTML =
     `<div class="result-grid"><div class="result-judges">${[['PERFECT',runStats.p,'p'],['GREAT',runStats.g,'g'],['GOOD',runStats.o,'o'],['MISS',miss,'m']].map(([name,n,k])=>`<div class="rj-row rj-${k}" aria-label="${name} ${n}"><b>${name}</b><span class="rj-track" aria-hidden="true"><i data-w="${Math.round(n/Math.max(1,notes)*100)}" style="width:${Math.round(n/Math.max(1,notes)*100)}%"></i></span><span class="rj-n" data-n="${n}" aria-hidden="true">${n}</span></div>`).join('')}<div class="rj-combo" aria-label="最大 ${maxCombo} コンボ">MAX COMBO <b data-n="${maxCombo}">${maxCombo}</b></div></div>` +
@@ -1590,7 +1680,7 @@ addEventListener('keyup', e => {
 
 // ============ リズム判定 ============
 function judge() {
-  const judgeBoost = skinEffect('judge') ? 1.18 : 1;
+  const judgeBoost = (skinEffect('judge') ? 1.18 : 1) * (lessonOf(stageIdx) ? LESSON_BOOST : 1);
   const maxWindow = 0.21 * judgeBoost;
   while (noteJudgeIdx < level.length && level[noteJudgeIdx].t - TAP_OFFSET < songPos - maxWindow)
     noteJudgeIdx++;
@@ -1647,7 +1737,7 @@ function judge() {
 // ============ Obstacle geometry ============
 function rawRects(ob) {
   const def = OBSTACLES[ob.type], d = ob.t - songPos;
-  const cx = player.x + B/2 + (def?.offset ? def.offset(ob, d) : d * SPEED);
+  const cx = player.x + B/2 + (def?.offset ? def.offset(ob, d) + runDX(ob.t) - d * SPEED : runDX(ob.t));
   const f = inFlipT(ob.t);              // 反転ゾーン内の障害物は天井側に付く
   const gy = f ? CEIL : GROUND - B;     // 障害物が占める1マス帯の上端
   return def ? def.parts(cx, gy, f, ob, d) : { spikes: [], blocks: [] };
@@ -1678,7 +1768,7 @@ function guardMusicClock(pos, dt) {
   if (pos > lastMediaPos + 1e-4 || pos < lastMediaPos - 1) { lastMediaPos = pos; mediaStall = 0; mediaAdvances++; } else mediaStall += dt;
   const el = typeof musicEl !== 'undefined' ? musicEl : null;
   if (songPos > duration - 4) {
-    if (mediaStall > 0.2 || window.musicEnded?.()) return Math.max(pos, songPos + dt);
+    if (mediaStall > 0.2 || window.musicEnded?.()) return Math.max(pos, songPos + dt * gameRate);
     return pos;
   }
   if (mediaAdvances > 10 && !document.hidden && el && !el.ended && ((el.paused && mediaStall > 0.4) || mediaStall > 2.5)) {
@@ -1704,11 +1794,12 @@ function update(dt, frameSongPos = null) {
       pulse = 1; beatIdx++;
       // Beat timing remains active; no continuous visual pulse around the player.
     }
-    const missWindow = 0.21 * (skinEffect('judge') ? 1.18 : 1);
+    const lesson = lessonOf(stageIdx);
+    const missWindow = 0.21 * (skinEffect('judge') ? 1.18 : 1) * (lesson ? LESSON_BOOST : 1);
     while (noteJudgeIdx < level.length && level[noteJudgeIdx].t-TAP_OFFSET < songPos-missWindow) {
       if (!judgedNotes.has(noteJudgeIdx)) {
         judgedNotes.add(noteJudgeIdx);combo=0;perfectRun=0;
-        floats.push({text:'MISS',x:player.x+B/2,y:player.y-14,l:0.6,c:'#ff8fae'});if(typeof sfxJudge==='function')sfxJudge('miss');
+        if (!lesson) { floats.push({text:'MISS',x:player.x+B/2,y:player.y-14,l:0.6,c:'#ff8fae'});if(typeof sfxJudge==='function')sfxJudge('miss'); }
         window.stageGimmicks?.onJudge('miss');
         if (state !== 'play') return;   // a gimmick may end the run on a miss
       }
@@ -1732,17 +1823,19 @@ function update(dt, frameSongPos = null) {
     // A tap is remembered for JUMP_BUFFER, so a tap made just before landing
     // still jumps (an ordinary 0.1s touch also lengthens the jump through hold).
     // Just after walking off a ledge (not after a jump) a tap still jumps.
-    const canJump = player.grounded || now - offLedgeAt < COYOTE;
-    if (canJump && (isDown || now - tapAt < JUMP_BUFFER)) {
+    // Both are in song time where that is what the course was built on (HARD is faster).
+    const canJump = player.grounded || now - offLedgeAt < (window.stageGimmicks?.coyote() || COYOTE) / gameRate;
+    if (canJump && (isDown || now - tapAt < JUMP_BUFFER / Math.min(1, gameRate))) {
       player.vy = -V0 * gdir; player.grounded = false; tapAt = -9; offLedgeAt = -9;
       holdJump = HOLD_MAX * (skinEffect('hold') ? 1.22 : 1);
       window.cosmiiCharacterMotion?.emit('jump');
       judge();
+      window.stageGimmicks?.onJump?.();   // a jump in the wind floats
     } else if (!player.grounded && (isDown || now - tapAt < 0.12)) {
       for (const orb of orbsLive) {
         if (orb.used) continue;
-        const odx = (orb.t - songPos) * SPEED;
-        if (Math.abs(odx) > 30 || Math.abs(player.y + B/2 - orb.y) > 42) continue;
+        const odx = runDX(orb.t);
+        if (Math.abs(odx) > (lesson ? 50 : 30) || Math.abs(player.y + B/2 - orb.y) > (lesson ? 70 : 42)) continue;
         orb.used = true; collectedOrbs.add(orb.t); tapAt = -9;
         player.vy = -V0 * 0.9 * gdir; holdJump = HOLD_MAX * 0.6;
         combo++; perfectRun++; maxCombo = Math.max(maxCombo, combo);
@@ -1823,7 +1916,7 @@ function update(dt, frameSongPos = null) {
       }
       if (!hit) for (const bl of parts.blocks) {
         if (bl.oneWay) continue;   // pass-through from below and the sides; land from above
-        if (player.x + B - 5 > bl.x && player.x + 5 < bl.x + bl.w &&
+        if (player.x + B - 5 - (gameRate > 1 ? HARD_GRACE * SPEED : 0) > bl.x && player.x + 5 < bl.x + bl.w &&
             (bl.f ? (player.y < bl.y + bl.h - 9 && player.y + B > bl.y)
                   : (player.y + B > bl.y + 9 && player.y < bl.y + bl.h))) { hit = true; hitPart = 'block'; break; }
       }
@@ -1837,7 +1930,7 @@ function update(dt, frameSongPos = null) {
     // コイン取得
     for (const c of coinsLive) {
       if (c.got) continue;
-      const dx = (c.t - songPos) * SPEED;
+      const dx = runDX(c.t);
       if (dx > W || dx < -W * 0.5) continue;
       const ccx = player.x + B/2 + dx;
       const nx = Math.max(player.x, Math.min(ccx, player.x + B));
@@ -1941,6 +2034,7 @@ function draw() {
   const skin = window.worldSkins?.current(inGame || state === 'clear');
   const worldArtwork = window.cosmiiWorld?.background(!!skin);
   ctx.clearRect(0, 0, W, DH);
+  const tilted = (inGame || (state === 'clear' && goalRun)) && window.stageGimmicks?.tiltBegin(ctx);   // the hills: the whole course leans
   if (skin) window.worldSkins.drawBackground(ctx, skin);
   else window.worldSkins?.hideLayer();
   if (!skin && !worldArtwork) {
@@ -1950,7 +2044,7 @@ function draw() {
   ctx.fillStyle = gBg; ctx.fillRect(0, 0, W, DH);
   if (inGame) window.cosmiiPower?.drawBackground(ctx);
 
-  const scroll = (songPos + LEAD) * SPEED;
+  const scroll = (songX(songPos) + LEAD) * SPEED;
   ctx.save();
   ctx.globalAlpha = 0.08; ctx.fillStyle = '#fff';
   for (let i = 0; i < 6; i++) {
@@ -1996,9 +2090,10 @@ function draw() {
   if (inGame || (state === 'clear' && goalRun)) {   // the world keeps running past the goal
     player.x = W * 0.3;
     window.cosmiiImpact?.drawBack(ctx);   // speed lines, behind the course
+    window.stageGimmicks?.drawDash?.(ctx);
     for (const ob of level) {
-      const def = OBSTACLES[ob.type], dt0 = ob.t - songPos, reach = obSpan(ob) * SPEED;
-      const dx = def?.offset ? def.offset(ob, dt0) : dt0 * SPEED;
+      const def = OBSTACLES[ob.type], dt0 = ob.t - songPos, reach = obSpan(ob) * SPEED * (bend.on ? 2.4 : dashZones.length ? 1.6 : 1);
+      const dx = def?.offset ? def.offset(ob, dt0) + runDX(ob.t) - dt0 * SPEED : runDX(ob.t);
       if (dx - reach > W || dx + reach < -W*0.5) continue;
       if (ob.mir && def?.draw) { ctx.save(); ctx.translate(0, DH); ctx.scale(1, -1); def.draw(ctx, ob, rawRects(ob), hue); ctx.restore(); continue; }
       const parts = obstacleRects(ob);
@@ -2011,7 +2106,7 @@ function draw() {
     const nowS = performance.now()/1000;
     for (const c of coinsLive) {
       if (c.got) continue;
-      const dx = (c.t - songPos) * SPEED;
+      const dx = runDX(c.t);
       if (dx > W || dx < -W*0.5) continue;
       const ccx = player.x + B/2 + dx;
       const ccy = c.y + Math.sin(nowS*4 + c.t*7) * 3;
@@ -2034,7 +2129,7 @@ function draw() {
     // 重力反転ポータル(青=入口 / 橙=出口)
     for (const z of flipZones) {
       for (const [pt, col] of [[z.start, '#7df'], [z.end, '#ffb14a']]) {
-        const pdx = (pt - songPos) * SPEED;
+        const pdx = runDX(pt);
         if (pdx > W || pdx < -W*0.5) continue;
         const x = player.x + B/2 + pdx;
         ctx.save();
@@ -2053,7 +2148,7 @@ function draw() {
     // オーブ(空中タップで追いジャンプ)
     for (const orb of orbsLive) {
       if (orb.used) continue;
-      const odx = (orb.t - songPos) * SPEED;
+      const odx = runDX(orb.t);
       if (odx > W || odx < -W*0.5) continue;
       const ox = player.x + B/2 + odx;
       const oy = orb.y + Math.sin(nowS*5 + orb.t*3) * 2;
@@ -2100,9 +2195,9 @@ function draw() {
       ctx.beginPath(); ctx.arc(pcx, pcy, B * 0.95, 0, 6.283); ctx.stroke();
       ctx.restore();
     }
-    window.stageGimmicks?.drawOverlay(ctx);
+    if (!tilted) window.stageGimmicks?.drawOverlay(ctx);
     if (state === 'clear' && goalRun) window.cosmiiFx?.drawGoal(ctx, (performance.now() - goalRun.at) / 1000, { x: pcx, footY: lastGdir === 1 ? GROUND : CEIL, W, DH, B });
-    window.cosmiiFx?.drawStreak(ctx, { state, run: perfectRun, songPos, x: pcx, y: pcy, B, W, DH, speed: SPEED, pulse, floats });
+    window.cosmiiFx?.drawStreak(ctx, { state, run: perfectRun, songPos, x: pcx, y: pcy, B, W, DH, speed: SPEED * (1 + dashNow() * 0.5), pulse, floats });
     // プレイヤー(着地スクワッシュ & 空中ストレッチ)
     if (state !== 'dead' && !window.stageGimmicks?.hidesPlayer()) {
       const now = performance.now()/1000;
@@ -2114,6 +2209,8 @@ function draw() {
       if(acting){sx=acting.sx;sy=acting.sy;}
       const goalPose = state === 'clear' && goalRun ? window.cosmiiFx?.goalPose((performance.now() - goalRun.at) / 1000) : null;
       if (goalPose) { sx = goalPose.sx; sy = goalPose.sy; }
+      const heavy = goalPose ? 0 : window.stageGimmicks?.heavyNow() || 0;   // pressed flat on a heavy floor
+      if (heavy) { sx *= 1 + 0.1 * heavy; sy *= 1 - 0.15 * heavy; }
       const cheerW = goalPose ? goalPose.cheer : 0;
       ctx.save();
       if (now < invulnUntil) ctx.globalAlpha = 0.7;  // 保護中は明滅させず半透明にする
@@ -2145,6 +2242,7 @@ function draw() {
       ctx.fillRect(p.x - p.s/2, p.y - p.s/2, p.s, p.s);
     }
     ctx.globalAlpha = 1;
+    if (tilted) { ctx.restore(); window.stageGimmicks.drawOverlay(ctx); }
     // 判定テキスト
     for (const f of floats) {
       ctx.globalAlpha = Math.max(0, Math.min(1, f.l));
@@ -2239,7 +2337,7 @@ function drawJumpMarks() {
   if (dark > 0.05) return;
   const feet = player.x + B / 2, badge = markBadge(markWorld()), col = badge.st.ring;
   for (let k = Math.max(0, noteJudgeIdx - 1); k < level.length; k++) {
-    const ob = level[k], tap = ob.t - TAP_OFFSET, dx = (tap - songPos) * SPEED;
+    const ob = level[k], tap = ob.t - TAP_OFFSET, dx = runDX(tap);
     if (dx > W) break;
     if (dx < -B || isFreeNote(ob) || judgedNotes.has(k) || ob.noMark) continue;   // noMark: the gimmick shows its own cue
     const x = feet + dx, f = inFlipT(tap), near = Math.max(0, 1 - Math.abs(dx) / 60);
@@ -2256,7 +2354,7 @@ function drawJumpMarks() {
     ctx.globalAlpha = 0.25 + 0.35 * near; ctx.fillStyle = col;
     ctx.fillRect(x - 1.5, Math.min(y, y - s * 22), 3, 22);
     // the closing ring: on the badge = tap
-    const dt = dx / SPEED;
+    const dt = tap - songPos;
     if (dt > -0.05 && dt < 0.6) {
       const rr = 15 + Math.max(0, dt) * 60;
       ctx.globalAlpha = Math.min(1, (0.6 - dt) / 0.25);
@@ -2343,9 +2441,12 @@ function loop(t) {
           if(typeof sfxGo==='function')sfxGo();
           window.cosmiiWorld?.openGate?.();shake=Math.max(shake,5);
         }
+      }else if(window.cosmiiGuide?.holding()){
+        target=songPos;   // a tutorial stage waiting for the tap, right in front of the obstacle
       }else{
         target=guardMusicClock(musicPosition(),dt);
         if(target===null)target=songPos;   // paused on a music interruption
+        else target=window.cosmiiGuide?.stopAt(songPos,target)??target;
       }
       const elapsed=Math.max(0,target-songPos);
       // Advance physics and scrolling together, including ordinary dropped frames.
@@ -2425,5 +2526,6 @@ if ('serviceWorker' in navigator &&
 <script src="cosmii-wardrobe-anchors.js"></script>
 <script src="cosmii-wardrobe.js"></script>
 <script src="cosmii-capsule.js"></script>
+<script src="cosmii-talk.js"></script>
 </body>
 </html>

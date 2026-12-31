@@ -18,8 +18,8 @@
     cannon: ['background.jpg', 'barrel.png', 'star.png', 'blue.png'],
     roll: ['background.jpg', 'meteor.png', 'rock.png'],
     sudoku: ['background.jpg', 'green.png'],
-    catch: ['background.jpg', 'basket.png', 'leek.png'],
-    mogu: ['background.jpg', 'green.png'],
+    catch: ['background.jpg', 'basket.png'],
+    mogu: ['background.jpg', 'mogu.png', 'star.png'],
     match: ['background.jpg', 'bomb.png', 'red.png', 'blue.png', 'pink.png', 'green.png', 'purple.png'],
     arcade: ['background.jpg', 'green.png', 'purple.png'],
   };
@@ -362,7 +362,7 @@
   const rescueSunset = {
     ...SKINS.rescue, sky: ['#a892de', '#ef9dbb', '#ffcc99'], background: 'sunset-background.jpg',
   };
-  const skinFor = (id, stageNumber) => id === 'rescue' && stageNumber === 6 ? rescueSunset : SKINS[id];
+  const skinFor = (id, stageNumber) => id === 'rescue' && window.stageGimmicks?.PLAN?.[stageNumber]?.sunset ? rescueSunset : SKINS[id];
 
   let bakeKey = '', baked = null;
   function bake(id) {
@@ -423,9 +423,14 @@
     if (layer.hidden) layer.hidden = false;
   }
   function hideLayer() { if (!layer.hidden) layer.hidden = true; }
-  let ceilA = 0;
+  let ceilA = 0, lean = 0;
+  // The hills lean the scenery a little too (a compositor transform, like its scrolling).
+  function setLean(a) {
+    a = Math.round(a * 2000) / 2000; if (a === lean) return; lean = a;
+    layer.style.transform = a ? `rotate(${(a * 0.45).toFixed(4)}rad) scale(1.17)` : '';
+  }
   function drawBackground(g, id) {
-    const b = bake(id), s = b.s, scroll = (songPos + LEAD) * SPEED;
+    const b = bake(id), s = b.s, scroll = (songX(songPos) + LEAD) * SPEED;
     showLayer(b);
     if (b.far) {
       const shift = (((scroll * 0.25) % P + P) % P) / (P * +farEl.dataset.reps) * 100;
@@ -434,12 +439,16 @@
     }
     const tx = -((scroll % FT) + FT) % FT;
     for (let x = tx; x < W; x += FT) g.drawImage(b.floor, x, GROUND, FT, DH - GROUND);
+    if (lean) {   // leaning: the road goes on past the edges and deeper down
+      const h = DH - GROUND;
+      for (let x = tx - FT; x < W + FT; x += FT) { if (x < tx || x >= W) g.drawImage(b.floor, x, GROUND, FT, h); g.save(); g.translate(x, GROUND + 2 * h); g.scale(1, -1); g.drawImage(b.floor, 0, 0, FT, h + 1); g.restore(); g.drawImage(b.floor, x, GROUND + 2 * h, FT, h); }
+    }
     // Rhythm Dash base: the neon floor line and the beat grid, in the world's colour.
     let gx = -(scroll % B); if (gx < 0) gx += B;
     g.strokeStyle = s.grid; g.lineWidth = 1; g.beginPath();
     for (let x = gx - B; x < W; x += B) { g.moveTo(x, GROUND); g.lineTo(x, DH); }
     g.stroke();
-    g.strokeStyle = s.line; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, GROUND); g.lineTo(W, GROUND); g.stroke();
+    g.strokeStyle = s.line; g.lineWidth = 2.5; g.beginPath(); g.moveTo(lean ? -60 : 0, GROUND); g.lineTo(lean ? W + 60 : W, GROUND); g.stroke();
     // Ceiling for gravity-flip zones: the floor mirrored, faded in near a zone.
     const v0 = songPos - (W * 0.4) / SPEED, v1 = songPos + (W * 0.8) / SPEED;
     const vis = flipZones.some(z => z.start - 0.6 < v1 && z.end + 0.6 > v0);
@@ -545,5 +554,5 @@
     const g = warmCanvas.getContext('2d'), w = current(true) || 'dash';
     for (const id of new Set([w, 'dash'])) for (const im of Object.values(images[id] || {})) if (im.naturalWidth) { try { g.drawImage(im, 0, 0, 2, 2); } catch {} }
   }
-  window.worldSkins = { current, prewarm, drawBackground, hideLayer, drawObstacle, drawRescueOrb, art, drawArt, onArtLoad, face, head, thumb, SKINS, reset: () => { ceilA = 0; } };
+  window.worldSkins = { current, prewarm, setLean, drawBackground, hideLayer, drawObstacle, drawRescueOrb, art, drawArt, onArtLoad, face, head, thumb, SKINS, reset: () => { ceilA = 0; } };
 })();

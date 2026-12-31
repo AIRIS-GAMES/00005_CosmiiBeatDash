@@ -2,8 +2,8 @@
 #app #clearov #clearchar{display:none!important}  /* the result shows Cosmii hopping in the band (.clear-hop), never above it */
 #menu .capsule-home-actions #rides-open{margin:0;white-space:nowrap}
 #menu .capsule-home-closet{padding:4px 8px;min-height:29px;border-radius:99px;border:1px solid #efa5ff9c;background:#291a45;color:#fff2ff;font:800 clamp(9px,1.45cqh,12px) var(--pop-font);white-space:nowrap}
-#menu #home-footer .capsule-home-open{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
-.capsule-footer-icon{width:16px;height:16px;object-fit:contain}
+#menu #home-footer .capsule-home-open{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;color:#ffe9a6!important}
+.capsule-footer-icon{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 0 6px #ffcf6a99)}
 .capsule-free-dot:not([hidden]){position:absolute;top:1px;right:1px;width:8px;height:8px;border-radius:50%;background:#ffda71;box-shadow:0 0 7px #ffba62}
 #ui-panel:is([data-section=capsule],[data-section=closet]) .panel-shell{max-width:720px}
 .capsule-shop,.capsule-closet{position:relative;display:grid;grid-template-columns:minmax(100px,38%) minmax(0,1fr);align-items:center;gap:clamp(10px,3cqw,24px);min-height:200px;padding:8px;color:#f2eeff}
@@ -70,6 +70,33 @@ body.reduced-effects .capsule-reveal::before,.capsule-reveal[data-reduced=true]:
 .capsule-item[data-rarity=r] .capsule-rarity{color:#73f6f7}
 .capsule-item[data-rarity=sr] .capsule-rarity{color:#ffdf77}
 .capsule-slot{font-size:8px;color:#d0c4e3;text-align:center}
+.capsule-pay-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.capsule-controls .capsule-ten{background:linear-gradient(150deg,#ffb3e6,#b98bff)}
+.capsule-controls .capsule-ticket{background:linear-gradient(150deg,#b8f7a0,#4fc98a);border-color:#d9ffcb;color:#0f3a26}
+.capsule-controls .capsule-ticket[hidden]{display:none}
+.capsule-rates p{line-height:1.45}
+.capsule-rates b{color:#fff}
+.capsule-rates b.ur{color:#ffb8f0}
+.capsule-reveal[data-rarity=ur]{--prize:#ff9fe8;background:radial-gradient(circle at 50% 42%,#6b3aa8,#1b1038 62%)}
+.capsule-reveal[data-rarity=ur]::before{background:repeating-conic-gradient(from 0deg,#ff7eb6 0 8deg,transparent 8deg 20deg,#ffe96b 20deg 28deg,transparent 28deg 40deg,#73dcff 40deg 48deg,transparent 48deg 60deg);opacity:.34}
+.capsule-reveal .capsule-reveal-cosmii{top:26%;width:min(27cqh,170px);height:min(27cqh,170px);filter:drop-shadow(0 0 14px #fff8)}
+.capsule-reveal[data-rarity=ur] .capsule-reveal-art{margin-top:min(9cqh,56px)}
+.capsule-reveal[data-rarity=ur] .capsule-reveal-rarity{font-size:22px}
+.capsule-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(96%,600px)}
+.capsule-tray-item{position:relative;display:grid;justify-items:center;gap:1px;padding:5px 2px 4px;border:1px solid #81699e;border-radius:10px;background:#2c2146e6}
+.capsule-tray-item[data-rarity=r]{border-color:#58d9e6}
+.capsule-tray-item[data-rarity=sr]{border-color:#ffd568;background:#4a3a24e6}
+.capsule-tray-item[data-rarity=ur]{border-color:#ff9fe8;background:#5a2a6ee6;box-shadow:0 0 12px #ff9fe8aa}
+.capsule-tray-item[data-rarity=r] .capsule-rarity{color:#73f6f7}
+.capsule-tray-item[data-rarity=sr] .capsule-rarity{color:#ffdf77}
+.capsule-tray-item[data-rarity=ur] .capsule-rarity{color:#ffb8f0}
+.capsule-tray-item :is(img,.capsule-color){width:min(9cqh,38px);height:min(9cqh,38px);object-fit:contain}
+.capsule-tray-item strong{font-size:10px;line-height:1.2}
+.capsule-tray-item em{font:800 9px/1.2 var(--pop-font);color:#cbbfe0}
+.capsule-tray-item em.new{color:#ffe37a}
+/* Character select: the rare ones have their own frame. */
+#ui-panel #skins .skinbtn.rare{border-color:#e6a5ff!important;background:linear-gradient(180deg,#3a2458,#1d1538)!important}
+#ui-panel #skins .skinbtn.rare.sel{border-color:var(--gd-green)!important}
 @container (max-height:390px){
  #menu .capsule-home-actions{margin-top:3px}
  #menu .capsule-home-closet{min-height:25px}
@@ -77,3 +104,6 @@ body.reduced-effects .capsule-reveal::before,.capsule-reveal[data-reduced=true]:
  .capsule-controls{gap:4px}
  .capsule-controls button{min-height:29px}
 }
+/* Eight characters: two columns of tabs in the introduction, so they all fit. */
+#app #world-dialog .world-profiles .world-profile-tabs{grid-template-columns:repeat(2,auto)}
+#app #world-dialog .profile-layout{grid-template-columns:auto minmax(0,1fr)}

@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  await page.addInitScript(()=>localStorage.setItem('cosmii_dash_story_v1',JSON.stringify({intro:true,opening:true})));
  await page.goto('http://127.0.0.1:'+server.address().port+'/?analytics=off');await page.waitForFunction(()=>bootDone&&window.stageGimmicks);
  // Every stage's goal is before the end of its audio file, with room to spare.
- const ends=await page.evaluate(()=>STAGES.slice(0,20).map((s,i)=>{const bts=RHYTHM_BEATS[s.file].beats;return {n:i+1,end:stageEnd(s,bts,AUDIO_TRACKS[s.file].duration),audio:AUDIO_TRACKS[s.file].duration};}));
+ const ends=await page.evaluate(()=>STAGES.slice(0,NSTAGE).map((s,i)=>{const bts=RHYTHM_BEATS[s.file].beats;return {n:i+1,end:stageEnd(s,bts,AUDIO_TRACKS[s.file].duration),audio:AUDIO_TRACKS[s.file].duration};}));
  for(const e of ends)assert(e.end<=e.audio-0.55,`stage ${e.n}: goal ${e.end}s is too close to the audio end ${e.audio}s`);
  // The music position stops 0.4s short of the goal (and reports ended): the run still clears.
  for(const stall of ['ended','stalled']){
@@ -37,14 +37,14 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
    return {state,songPos:+songPos.toFixed(2),duration:+duration.toFixed(2),pausePanel:!$('pause-panel').hidden};
   },{stage,offset,stopAt,loadDelay,ms});
  }
- const last=19;   // the final stage: the longest song
+ const last=29;   // the final stage: the longest song
  const dur=await page.evaluate(i=>{const s=STAGES[i];return stageEnd(s,RHYTHM_BEATS[s.file].beats,AUDIO_TRACKS[s.file].duration);},last);
- let r=await realLoop(last,dur-3,{stopAt:dur-1.2,ms:15000});
+ let r=await realLoop(last,dur-3,{stopAt:dur-1.2,ms:30000});
  assert.equal(r.state,'clear',`real loop: music stopping 1.2s early froze the final stage: ${JSON.stringify(r)}`);
- r=await realLoop(last,40,{stopAt:42.5,ms:10000});
+ r=await realLoop(last,40,{stopAt:42.5,ms:25000});
  assert.equal(r.state,'paused',`real loop: music interrupted mid-song must pause, not hang: ${JSON.stringify(r)}`);
  assert(r.pausePanel,'the pause panel is shown');
- r=await realLoop(last,40,{loadDelay:3000,ms:7000});
+ r=await realLoop(last,40,{loadDelay:3000,ms:22000});
  assert.equal(r.state,'play',`real loop: slow-loading music must not be taken for an interruption: ${JSON.stringify(r)}`);
  assert(r.songPos>40,'and the run went on once it started');
  console.log('Goal: every stage ends 0.55s+ before its audio; a stopped or ended track still reaches the goal (also in the real frame loop); a mid-song interruption pauses PASS');

@@ -100,16 +100,17 @@
     if (!active() || (state !== 'play' && state !== 'paused')) return;
     const t = now(), dt = clamp(t - lastFrame, 0, 0.05); lastFrame = t;
     // speed lines: sky band and under the floor only
-    const target = feverOn ? 14 : Math.min(10, 2 + Math.floor(combo / 5));
+    const dash = typeof dashNow === 'function' ? dashNow() : 0;
+    const target = feverOn ? 14 : Math.min(10, 2 + Math.floor(combo / 5)) + Math.round(dash * 14);
     const spawn = () => { const top = Math.random() < 0.6; return { x: W + Math.random() * W * 0.6, y: top ? 54 + Math.random() * 46 : GROUND + 10 + Math.random() * (DH - GROUND - 18), len: 40 + Math.random() * 100, v: 1.4 + Math.random() * 1.2, h: Math.random() * 360 }; };
     while (lines.length < target) lines.push(spawn());
     if (lines.length > target) lines.length = target;
     g.save(); g.lineCap = 'round';
     for (const l of lines) {
-      if (state === 'play') l.x -= SPEED * l.v * dt;
+      if (state === 'play') l.x -= SPEED * l.v * dt * (1 + dash * 1.5);
       if (l.x + l.len < 0) Object.assign(l, spawn(), { x: W + Math.random() * 60 });
-      g.globalAlpha = feverOn ? 0.55 : 0.22;
-      g.strokeStyle = feverOn ? `hsl(${(l.h + t * 120) % 360},100%,72%)` : '#ffffff';
+      g.globalAlpha = feverOn ? 0.55 : 0.22 + dash * 0.4;
+      g.strokeStyle = feverOn ? `hsl(${(l.h + t * 120) % 360},100%,72%)` : dash > 0.1 ? '#ffe98a' : '#ffffff';
       g.lineWidth = feverOn ? 2 : 1.3;
       g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(l.x + l.len, l.y); g.stroke();
     }

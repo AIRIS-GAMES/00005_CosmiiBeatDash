@@ -28,6 +28,7 @@ WORLD_BGM = {
     'cannon': {'master': '00010_Cannon.mp3'},
     'roll':   {'master': '00013_KOROGARE.m4a'},
     'sudoku': {'master': '00006_Sudoku.mp3'},
+    'sudoku-long': {'master': '00006_Sudoku.mp3', 'length': 99.1},   # stage 29
     'catch':  {'master': '00012_Catch.mp3'},
     'mogu':   {'master': '00004_MOGUMOGUPANIC.mp3', 'loop': (12, 76, 3)},
     'match':  {'master': '00002_3MatchPuzzle.mp3', 'loop': (40, 104, 1)},
@@ -88,6 +89,8 @@ def main():
         else:
             source = SOURCES / f'{wid}{master.suffix}'
             shutil.copyfile(master, source)
+        if 'length' in spec:
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(master), '-t', str(spec['length']), '-codec:a', 'copy', str(source)], check=True)
         playback = AUDIO / f'world-{wid}.mp3'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(source), '-af', 'volume=0.6,adelay=900|900',
                         '-ac', '2', '-ar', '48000', '-codec:a', 'libmp3lame', '-q:a', '5', str(playback)], check=True)

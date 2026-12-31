@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
     page.on('pageerror',e=>errors.push(e.message));await page.route('https://**',r=>r.abort());
     await page.addInitScript(()=>{localStorage.setItem('cosmii_dash_story_v1',JSON.stringify({intro:true,opening:true}));localStorage.setItem('cosmii_tutorial_v1','done');});
     const url='http://127.0.0.1:'+server.address().port;
-    await page.goto(url);await page.waitForFunction(()=>bootDone&&cosmiiRides.sheets.bike.filter(Boolean).length===5&&cosmiiRides.sheets.skate.filter(Boolean).length===5);
+    await page.goto(url);await page.waitForFunction(()=>bootDone&&cosmiiRides.sheets.bike.filter(Boolean).length===8&&cosmiiRides.sheets.skate.filter(Boolean).length===8);
     await page.evaluate(()=>{$('loginov').style.display='none';localStorage.setItem('rdash_coins','0');});
     assert.equal(await page.evaluate(()=>cosmiiRides.selected()),'run');
     assert.equal(await page.evaluate(()=>cosmiiRides.select('bike')),false);
@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(()=>cosmiiRides.buy('skate'));assert.equal(await page.evaluate(()=>totalCoins()),700);
     await page.click('[data-ride="bike"]');await page.click('#ride-confirm-buy');
     assert.equal(await page.evaluate(()=>totalCoins()),100);
-    await page.reload();await page.waitForFunction(()=>bootDone&&cosmiiRides.sheets.bike.filter(Boolean).length===5);
+    await page.reload();await page.waitForFunction(()=>bootDone&&cosmiiRides.sheets.bike.filter(Boolean).length===8);
     assert.equal(await page.evaluate(()=>cosmiiRides.selected()),'bike');
     assert.equal(await page.evaluate(()=>totalCoins()),100);
     await page.evaluate(()=>{$('loginov').style.display='none';});await page.click('#rides-open');

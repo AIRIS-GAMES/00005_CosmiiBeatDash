@@ -16,7 +16,7 @@
   try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
   if(!saved){let legacy=false;try{legacy=Object.keys(localStorage).some(k=>/^rdash_(best_|v2_|skinbuy_|last_stage|dt_)/.test(k));}catch{}saved={version:1,legacy,attempts:0,completed:false};}
   const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved));}catch{}};persist();
-  const colors=['red','blue','pink','green','purple'];
+  const colors=['red','blue','pink','green','purple','gold','night','rainbow'];
   const color=()=>colors[typeof skinIdx==='number'?skinIdx:0]||'red';
   const mode=()=>dailyMode()?'daily':'normal';
   const stage=()=>dailyMode()?'daily':`s${String(stageIdx+1).padStart(2,'0')}`;

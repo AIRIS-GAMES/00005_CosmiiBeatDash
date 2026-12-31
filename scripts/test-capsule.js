@@ -101,7 +101,7 @@ async function main() {
     assert.equal(await page.locator('#capsule-shop .capsule-free').isDisabled(),true);
     await page.screenshot({path:path.join(output,'machine.jpg'),type:'jpeg'});
     await page.evaluate(()=>{window.testRandom=Math.random;Math.random=()=>.42;});
-    await page.locator('#capsule-shop .capsule-pay').click();
+    await page.locator('#capsule-shop .capsule-pay').first().click();
     await page.locator('.capsule-reveal').waitFor({state:'visible'});
     await page.screenshot({path:path.join(output,'reveal.jpg'),type:'jpeg'});
     await page.locator('.capsule-reveal button').first().click();
@@ -179,7 +179,7 @@ async function main() {
     });
     fs.writeFileSync(path.join(output,'all-anchors.png'), Buffer.from(sheet,'base64'));
     const revive = await page.evaluate(()=>{
-      state='play';practice=false;shieldReady=false;invulnUntil=0;shake=0;
+      stageIdx=6;state='play';practice=false;shieldReady=false;invulnUntil=0;shake=0;   // stages 1-5 cannot be failed
       songPos=5;revivesUsed=0;localStorage.setItem('rdash_coins','999');
       die({fall:true});
       return reviveOffered && $('rv-char').src===cosmiiWardrobe.portrait(skinIdx,'front');

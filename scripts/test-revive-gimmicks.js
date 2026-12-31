@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  await page.addInitScript(()=>localStorage.setItem('cosmii_dash_story_v1',JSON.stringify({intro:true,opening:true})));
  await page.goto('http://127.0.0.1:'+server.address().port+'/?analytics=off');await page.waitForFunction(()=>bootDone&&window.stageGimmicks);
  const checked=[];
- for(const n of [7,8,20,14,17,12,5,4]){
+ for(const n of [7,8,20,14,17,12,21,23,24,25,26,27,28,29,30]){
   const r=await page.evaluate(n=>{const i=n-1,cfg=STAGES[i];window.playTrack=()=>{};window.stopMusic=()=>{};
    setupRun(i,{duration:AUDIO_TRACKS[cfg.file].duration},[]);practice=false;startAttempt(0);countdown=null;state='play';
    const secs=stageGimmicks.inspect().sections;if(!secs.length)return {n,skip:true};

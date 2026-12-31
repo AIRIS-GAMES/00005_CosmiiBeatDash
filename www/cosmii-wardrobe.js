@@ -109,6 +109,7 @@
     }
   }
   function bake(i) {
+    if (!equipment[i]) return;   // rare Cosmii wear their own look only
     const outfit = equipment[i], dressed = Object.values(outfit).some(Boolean);
     const next = {};
     if (dressed) {

@@ -1,0 +1,61 @@
+/* おはなし (cosmii-talk.js) */
+#ui-panel[data-section=talk] .panel-shell{max-width:760px}
+#menu .home-nav #talkbtn{display:grid;place-content:center;justify-items:center;gap:0;padding:4px 6px!important;background:#14506ae6!important;order:1}
+#menu .home-nav #dailybtn{order:2}
+#talkbtn b{font-weight:900;line-height:1.2}
+#talkbtn .talk-open-faces{display:flex}
+#talkbtn img{width:23px;height:23px;object-fit:contain;margin:0 -2px}
+.talk{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;color:#f2eeff;font-family:'M PLUS 1p',sans-serif}
+.talk[hidden],.talk [hidden]{display:none!important}
+.talk-side{display:grid;justify-items:center;align-content:start;gap:4px}
+.talk-face{width:96px;height:96px;object-fit:contain}
+.talk-face.hop{animation:bondHop .5s}
+.talk-name{font-size:14px;font-weight:900}
+.talk-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.talk-tabs button{width:34px;height:34px;padding:1px;border-radius:9px;border:1px solid #8066aa;background:#302550;cursor:pointer}
+.talk-tabs button[aria-pressed=true]{border-color:#a7ffdf;box-shadow:inset 0 0 0 1px #a7ffdf;background:#23464c}
+.talk-tabs img{width:100%;height:100%;object-fit:contain}
+.talk-main{display:grid;gap:7px;min-width:0}
+.talk-log{height:min(34cqh,220px);min-height:104px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:#0e0a24b0;overscroll-behavior:contain}
+.talk-log p{margin:0;max-width:84%;padding:7px 12px;border-radius:14px;font-size:14px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}
+.talk-log .them{align-self:flex-start;background:#fff;color:#1a1430;border-bottom-left-radius:4px}
+.talk-log .me{align-self:flex-end;background:#56d8f2;color:#0d2a3c;border-bottom-right-radius:4px}
+.talk-log .wait{opacity:.7}
+.talk-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.talk-chips button,.talk-foot button,.talk-form button,.talk-row button{flex:none;border:1px solid #b798e9;border-radius:99px;background:#312a55;color:#fff;font:800 12px 'M PLUS 1p',sans-serif;padding:6px 11px;min-height:32px;cursor:pointer}
+.talk-form{display:flex;gap:6px}
+.talk input{min-width:0;padding:8px 12px;border-radius:12px;border:2px solid #8d72d8;background:#fff;color:#1a1430;font:700 16px 'M PLUS 1p',sans-serif;-webkit-user-select:text;user-select:text}
+.talk-form input{flex:1}
+.talk-form button,.talk-row .main{background:linear-gradient(150deg,#69edeb,#53b2e5);border-color:#b3faff;color:#122c54;font-size:14px;padding-inline:16px}
+.talk button:disabled{opacity:.55}
+.talk-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+.talk-foot small{font-size:11px;color:#c9bfe2}.talk-foot button{min-height:26px;padding:3px 9px;font-size:11px;background:none}
+.talk-consent{display:grid;gap:7px;justify-items:start}
+.talk-consent p{margin:0;font-size:12px;line-height:1.6}.talk-consent a{color:#8fe9ff;font-size:12px}
+.talk-consent label{font-size:13px;font-weight:800}.talk-consent input{width:110px;margin-left:6px}
+.talk-row{display:flex;gap:8px}
+@media(prefers-reduced-motion:reduce){.talk-face.hop{animation:none}}
+@media(max-width:480px){.talk{grid-template-columns:1fr}.talk-face{width:64px;height:64px}.talk-tabs{grid-template-columns:repeat(5,1fr)}}
+/* みんなでおはなし */
+.talk.all{grid-template-columns:1fr;gap:6px}.talk.all .talk-group{grid-row:1}.talk.all .talk-main{grid-row:2}
+.talk-group{display:grid;gap:4px;min-width:0}
+.tg-me{justify-self:center;margin:0;max-width:92%;padding:6px 16px;border-radius:15px 15px 4px 15px;background:#56d8f2;color:#0d2a3c;font-size:14px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+.tg-me.tip{background:none;color:#cfc8ee;font-size:12px;font-weight:700;padding:3px 0}
+.tg-seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:end;min-height:138px;padding:0 2px 4px;background:radial-gradient(50% 17px at 50% calc(100% - 13px),#6a3fa8 98%,transparent)}
+.tg-seat{--k:#ff4f6d;position:relative;display:grid;justify-items:center;gap:9px;min-width:0}
+.tg-seat[data-who=blue]{--k:#3aa9e8}.tg-seat[data-who=pink]{--k:#ff7ab8}.tg-seat[data-who=green]{--k:#6cc02a}.tg-seat[data-who=purple]{--k:#9b6cf0}
+.tg-seat p{position:relative;margin:0;width:100%;padding:6px 5px;border:3px solid var(--k);border-radius:14px;background:#fff;color:#1a1430;font-size:12.5px;font-weight:900;line-height:1.35;text-align:center;white-space:pre-line;overflow-wrap:anywhere;word-break:auto-phrase;opacity:.82}
+.tg-seat p:after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--k);border-bottom:0}
+.tg-seat.last p{opacity:1;box-shadow:0 0 0 3px #ffe14a}
+.tg-seat button{padding:0;border:0;background:none;cursor:pointer;min-width:44px;min-height:44px}
+.tg-seat img{display:block;width:clamp(54px,9.5cqw,76px);aspect-ratio:1;object-fit:contain}
+.tg-seat.hop p{animation:tg-pop .28s}.tg-seat.hop img{animation:bondHop .5s}
+.tg-seat.wait img{animation:tg-wait 1s infinite alternate ease-in-out}.tg-seat.wait:nth-child(even) img{animation-delay:.3s}
+@keyframes tg-pop{from{scale:.5;opacity:0}70%{scale:1.08}to{scale:1}}
+@keyframes tg-wait{from{translate:0 0}to{translate:0 -6px}}
+.talk-chips .answer{background:#ffe14a;color:#2a1b00;border-color:#fff3b0}
+.talk-all{display:grid;justify-items:center;border:1px solid #7fe6ff;border-radius:12px;background:#14506a;color:#fff;font:900 12px 'M PLUS 1p',sans-serif;padding:5px 8px;cursor:pointer;grid-template-columns:repeat(5,auto)}
+.talk-all img{width:19px;height:19px;object-fit:contain}.talk-all span{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.tg-seat *{animation:none!important}}
+#app.calm .tg-seat *{animation:none!important}
+.talk .tg-seat p.long{font-size:12px;line-height:1.22;padding-block:3px}
