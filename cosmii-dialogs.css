@@ -20,7 +20,8 @@
 #ui-panel.game-panel #panel-close::before{content:"✕";font-size:19px;font-weight:900;line-height:1;}
 
 /* Mission cards */
-#ui-panel #missions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;}
+#ui-panel #missions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;}
+.mi-talk{--emb:#8a2f7a;--glow:#ff5fc8aa;}
 .mission-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;min-height:250px;padding:16px 14px 14px;border-radius:20px;background:var(--gd-card);border:2px solid #4b4196;color:var(--gd-ink);font:inherit;text-align:center;cursor:pointer;transition:transform .15s;}
 .mission-card:active{transform:scale(.98);}
 .mission-card.done{background:linear-gradient(180deg,#183a3a,#122a2c);border-color:#3ad1a0;}

@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+new UR
  assert(samples.half[0][1]>samples.empty[0][1]+80);assert.deepEqual(samples.half[1],samples.empty[1]);assert(samples.full[1][1]>samples.empty[1][1]+80);
  fs.mkdirSync(path.join(root,'test-results'),{recursive:true});await page.screenshot({path:path.join(root,'test-results/ui-art-home.png')});
  await page.click('#more-open');await page.screenshot({path:path.join(root,'test-results/ui-art-settings.png')});await page.click('#panel-close');
- await page.click('#continue-btn');await page.waitForFunction(()=>state==='ready');await page.screenshot({path:path.join(root,'test-results/ui-art-ready.png')});
+ await page.click('#continue-btn',{force:true});await page.locator('.wm-card').first().click({force:true});await page.waitForFunction(()=>state==='ready');await page.screenshot({path:path.join(root,'test-results/ui-art-ready.png')});
  await page.evaluate(()=>{state='play';clearStage();});assert.equal(await page.locator('#cleartitle').getAttribute('data-art-clear'),'true');await page.screenshot({path:path.join(root,'test-results/ui-art-clear.png')});
  await page.setViewportSize({width:568,height:320});await page.screenshot({path:path.join(root,'test-results/ui-art-clear-small.png')});
  await context.route('**/ui-*.png',r=>r.abort());await page.reload();await page.waitForFunction(()=>bootDone&&window.cosmiiUIArt);await page.evaluate(()=>$('loginov').style.display='none');

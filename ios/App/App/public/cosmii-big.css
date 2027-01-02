@@ -1,0 +1,100 @@
+/* Bigger screens. html.boxed: the course sits between neon bars (resize());
+   .tall: an iPad or a PC window, with room for a second row; .pc: mouse and keyboard. */
+
+/* ---------- the course and what is drawn over it ---------- */
+#skin-backdrop,#world-backdrop,.world-scenery-frame{top:var(--gy,0)!important;bottom:auto!important;height:var(--gh,100%)!important}
+#playui{position:absolute;left:0;top:var(--gy,0);width:100%;height:var(--gh,100%);z-index:24;pointer-events:none;container-type:size}
+#playui #lesson-toggle{pointer-events:auto}
+.big-screen #playui{width:calc(100% / var(--uiz));height:calc(var(--gh) / var(--uiz));transform:scale(var(--uiz));transform-origin:0 0}
+.neon-bar{display:none;position:absolute;left:0;width:100%;height:var(--gy);pointer-events:none;background:#0b0a24}
+.boxed .neon-bar{display:block}
+.neon-bar.top{top:0;border-bottom:3px solid #5fe8ff;box-shadow:0 0 18px #5fe8ffaa;background:linear-gradient(#0b0a24,#1d1550)}
+.neon-bar.bottom{bottom:0;border-top:3px solid #ff5fc8;box-shadow:0 0 18px #ff5fc8aa;background:linear-gradient(#2a1550,#0b0a24)}
+.boxed #backbtn{top:calc(var(--gy) + 8px + var(--sa-t))!important}
+.big-screen #toast,.big-screen #mission-popup{zoom:var(--uiz)}
+
+/* ---------- home ---------- */
+.home-today{display:none}
+.roomy #menu{padding:136px 5% 106px;gap:5%}
+.roomy #menu #home-header{height:126px;max-height:none}
+.roomy #menu #charcol{width:33%;max-width:300px}
+.roomy #menu #charimg{width:172px;height:172px}
+.roomy #menu #charname{font-size:24px}
+.roomy #menu #skineffect{font-size:13px!important}
+.roomy #menu #stagecol{width:60%;max-width:640px;gap:13px!important}
+.roomy #menu #home-footer button{height:82px;flex-basis:118px;font-size:12px}
+.roomy #menu #home-footer button :is(.home-menu-icon,.home-extra-icon,.home-profile-icon){width:46px;height:46px}
+.roomy .home-world-dots{bottom:102px!important}
+.roomy #menu .home-nav{gap:14px;margin-top:10px}
+.roomy #menu .home-nav #talkbtn,.roomy #menu .home-nav #dailybtn{min-height:80px}
+.roomy #talkbtn b{font-size:22px}.roomy #talkbtn .talk-open-faces img{width:35px;height:35px}.roomy #talkbtn .talk-goal{font-size:12px}.roomy #talkbtn .talk-balloon{font-size:14px;top:-20px}
+.roomy #menu .home-nav #dailybtn{font-size:14px!important}
+/* today's missions, shown right on the home screen */
+.roomy .home-today{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;padding:0;border:0;background:none;cursor:pointer;font-family:'M PLUS 1p',sans-serif;color:#fff}
+.home-today h4{grid-column:1/-1;margin:0;text-align:left;font-size:13px;font-weight:900;color:#ffe58a}
+.home-today span{display:grid;justify-items:center;gap:3px;min-width:0;padding:8px 4px;border-radius:14px;border:1px solid #6f62b0;background:#14132dcc;font-size:12px;font-weight:800;line-height:1.3}
+.home-today .mission-emblem{width:34px;height:34px;box-shadow:none}.home-today .mission-emblem>b{font-size:11px}.home-today .mi-bigcoin::after{display:none}
+.home-today small{font:italic 900 12px var(--gs-num);color:#b9c6f2}
+.home-today span.done{border-color:#3ad1a0;background:#183a3acc}.home-today span.done small{color:#5fffb0}
+
+/* ---------- stage select: rows of five ---------- */
+.tall #app #stageSelect,#app .tall #stageSelect{justify-content:flex-start}
+.tall #app #stageSelect{padding-top:74px}
+.tall #stageSelect #grid.world-map{flex:1;min-height:0;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:12px 12px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;
+  width:100%;max-width:1060px;padding:8px 8px 28px;--card:calc((100% - 48px) / 5)}
+.tall .wm-group{flex:0 0 auto;width:calc((100% - 48px) / 5 * var(--n) + 12px * (var(--n) - 1));min-width:0}
+.tall .wm-group h3{max-width:100%;white-space:nowrap}
+.tall .wm-group h3 .wm-src{font-size:0;padding:2px 6px 2px 2px}.tall .wm-group h3 .wm-src::after{content:'↗';font-size:12px}
+.tall .wm-cards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.tall .wm-card{width:auto;min-width:0}
+.tall #stagejump button{height:36px;min-width:84px;font-size:14px}
+
+/* ---------- panels ---------- */
+.tall #ui-panel[data-section=talk] .panel-shell{max-width:790px}
+.tall #ui-panel[data-section=talk] .tg-seats{min-height:220px}
+.tall .tg-seat img{width:104px}
+.tall .tg-seat p,.tall .talk .tg-seat p.long{font-size:14px;padding:9px 7px}
+.tall .tg-me{font-size:17px}
+.tall .talk-log{height:230px}
+
+/* ---------- mouse and keyboard ---------- */
+.pc button,.pc a{cursor:pointer}
+.pc .wm-card:not(.lock){transition:transform .15s,box-shadow .15s}
+.pc .wm-card:not(.lock):hover{transform:translateY(-5px) scale(1.03);z-index:3;box-shadow:0 0 0 3px #fff,0 0 24px var(--wc)}
+.pc #menu #continue-btn:hover,.pc #menu .home-nav button:hover{filter:brightness(1.2)}
+.pc #stageback:hover,.pc #backbtn:hover,.pc .talk-chips button:hover,.pc .tg-seat button:hover{filter:brightness(1.3)}
+.pc :is(button,a):focus-visible{outline:3px solid #ffe14a;outline-offset:3px}
+.pc #stageSelect #grid.world-map{scrollbar-width:thin;scrollbar-color:#8d72d8 transparent}
+
+/* The back button: a finger-wide area around it, and nothing on top of it. */
+html #app #stageSelect #stageback { z-index:8; left:max(18px,calc(var(--sa-l) + 8px)); top:calc(14px + var(--sa-t)); width:46px!important; height:46px!important; touch-action:manipulation; }
+html #app #stageSelect #stageback::after { content:''; position:absolute; inset:-14px -12px -14px -18px; }
+
+/* ---------- はじめる / つづきから: the one gold button, the first thing to see (all screens) ---------- */
+#app #menu #continue-btn{min-height:74px;padding:9px 84px 11px 24px;overflow:hidden;border:4px solid #fff!important;border-image:none!important;border-radius:40px!important;
+  background:linear-gradient(180deg,#fff27a,#ffc928 48%,#ff9a1f)!important;color:#3a1500;box-shadow:0 6px 0 #a84a00,0 0 0 4px #ffcf3a66,0 0 28px #ffb52ecc!important;animation:startPulse 1.5s ease-in-out infinite!important}
+#app #menu #continue-btn small{color:#6a2c00;font-size:12px;opacity:1}
+#app #menu #continue-btn b,#app #menu #continue-btn b[data-art-start]{width:auto;height:auto;max-width:none;margin-top:1px;background:none;font:900 32px/1.15 'M PLUS 1p',sans-serif;letter-spacing:.04em;color:#fff;
+  -webkit-text-stroke:7px #7a2a00;paint-order:stroke fill;text-shadow:0 3px 0 #7a2a00}
+#app #menu #continue-btn>span{top:50%;right:14px;display:grid;place-items:center;width:52px;height:52px;margin-top:-26px;border:0;border-radius:50%;background:#fff;color:#ff7a00;font-size:0;box-shadow:0 3px 0 #a84a00;animation:startArrow .75s ease-in-out infinite alternate}
+#app #menu #continue-btn>span img{display:none}
+#app #menu #continue-btn>span::before{content:'';margin-left:5px;border:13px solid transparent;border-left:20px solid #ff7a00;border-right:0}
+#app #menu #continue-btn::after{background:linear-gradient(100deg,transparent,#ffffffb0,transparent)}
+.roomy #app #menu #continue-btn{min-height:80px;padding-block:6px 8px;padding-left:32px}
+.roomy #app #menu #continue-btn b,.roomy #app #menu #continue-btn b[data-art-start]{font-size:35px}
+.roomy #app #menu #continue-btn small{font-size:14px}
+.roomy #app #menu #continue-btn>span{width:56px;height:56px;margin-top:-28px;right:15px}
+@keyframes startPulse{50%{transform:scale(1.025);box-shadow:0 6px 0 #a84a00,0 0 0 7px #ffcf3a77,0 0 44px #ffc02e}}
+@keyframes startArrow{to{transform:translateX(5px)}}
+#app #menu #continue-btn:active{translate:0 4px;box-shadow:0 2px 0 #a84a00!important}
+#app.calm #menu #continue-btn,#app.calm #menu #continue-btn>span{animation:none!important}
+@media(prefers-reduced-motion:reduce){#app #menu #continue-btn,#app #menu #continue-btn>span{animation:none!important}}
+
+/* ---------- キャラを えらぶ: a real button beside the character, with room around it for a thumb ---------- */
+html #app #menu #avatar-btn{overflow:visible}
+html #app #menu #avatar-btn>span.avatar-swap{top:-4px;right:auto;left:calc(50% + 34px);width:auto;height:36px;padding:0 13px 0 9px!important;display:flex;align-items:center;gap:5px;white-space:nowrap;border-radius:99px!important;border:2px solid #fff!important;
+  background:linear-gradient(150deg,#5fe8ff,#3fa4ff)!important;color:#0d2340!important;font:900 14px/1 'M PLUS 1p',sans-serif!important;text-shadow:none!important;letter-spacing:0;box-shadow:0 3px 0 #1b5a96,0 0 14px #5fe8ff99!important;cursor:pointer}
+html #app #menu #avatar-btn>span.avatar-swap i{font-style:normal;font-size:17px}
+html #app #menu #avatar-btn>span.avatar-swap::after{content:'';position:absolute;inset:-10px -16px -12px -8px}
+html #app #menu #avatar-btn>span.avatar-swap:active{transform:translateY(2px)}
+.roomy #app #menu #avatar-btn>span.avatar-swap{left:calc(50% + 14px);top:-34px;height:42px;font-size:16px!important}

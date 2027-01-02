@@ -16,8 +16,10 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  // Real playback: song seconds per real second.
  const charts={};
  for(const [m,rate] of [['normal',1],['hard',1.2]]){
-  await page.evaluate(()=>selectStage(8));await page.waitForFunction(()=>state==='ready');
-  await page.click(`.speed-modes.on-ready [data-mode=${m}]`);assert.equal(await page.evaluate(()=>state),'ready','choosing a speed does not start the run');
+  // はじめる opens the map; the speed is chosen there and the start screen only names HARD.
+  await page.evaluate(()=>{for(let i=0;i<8;i++)setBest(i,100);refreshMenu();});await page.click('#continue-btn',{force:true});assert.equal(await page.evaluate(()=>state),'menu');await page.waitForTimeout(300);
+  await page.click(`#stageSelect > .speed-modes [data-mode=${m}]`);assert.deepEqual(await page.evaluate(()=>[state,speedMode]),['menu',m],'choosing a speed does not start the run');
+  await page.locator('.wm-card').nth(8).click({force:true});await page.waitForFunction(()=>state==='ready');await page.waitForTimeout(100);assert.equal(await page.locator('#ready-speed').isVisible(),m==='hard');assert.equal(await page.locator('.speed-modes:visible').count(),0);
   if(m==='hard'){await page.waitForTimeout(300);await page.screenshot({path:path.join(root,'test-results/speed-ready.png')});}
   charts[m]=await page.evaluate(()=>JSON.stringify([level,coinDefs,flipZones,SPEED,duration]));
   await page.mouse.click(600,120);await page.evaluate(()=>{window.die=()=>{};});await page.waitForFunction(()=>state==='play'&&songPos>1,{},{timeout:20000});
@@ -25,7 +27,7 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
   assert(Math.abs(got.rate-rate)<.05,`${m}: ran at ${got.rate}`);assert.deepEqual([got.el,got.pitch],[rate,true]);
   if(m==='hard'){   // a pause keeps the speed
    await page.click('#backbtn');await page.click('#resume-game');await page.waitForFunction(()=>state==='play'&&!musicEl.paused,{},{timeout:10000});assert.equal(await page.evaluate(()=>musicEl.playbackRate),1.2);}
-  await page.evaluate(()=>backToMenu());
+  await page.evaluate(()=>backToMenu());assert(await page.locator('#stageSelect').isVisible(),'back to the map');await page.click('#stageback');assert.equal(await page.locator('#stageSelectBtn').count(),0);
  }
  assert(charts.hard===charts.normal,'the course itself is the same');
  // The daily stage and the practice stay at normal speed; the menu songs too.
@@ -49,7 +51,7 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  assert.deepEqual(rec,{tag:[true,false],hs:[200,300],rank:['S','S'],best:100});
  // The map: switching the speed shows that mode's score and stays in place.
  await page.evaluate(()=>{$('loginov').style.display='none';$('menu').style.display='flex';openStageSelect();});await page.waitForTimeout(500);
- const card=page.locator('.wm-card').nth(7);await page.click('#stagejump .speed-modes [data-mode=hard]');assert((await card.innerText()).includes('300'));await page.click('#stagejump .speed-modes [data-mode=normal]');assert((await card.innerText()).includes('200'));assert.equal(await page.locator('#stagejump .speed-modes button').count(),2);
- const bar=await page.locator('#stagejump').boundingBox();assert(bar.x>=0&&bar.x+bar.width<=844);await page.screenshot({path:path.join(root,'test-results/speed-map.png')});
+ const card=page.locator('.wm-card').nth(7);await page.click('#stageSelect > .speed-modes [data-mode=hard]');assert((await card.innerText()).includes('300'));await page.click('#stageSelect > .speed-modes [data-mode=normal]');assert((await card.innerText()).includes('200'));assert.equal(await page.locator('#stageSelect > .speed-modes button').count(),2);
+ const bar=await page.locator('#stagejump').boundingBox();assert(bar.x>=0&&bar.x+bar.width<=844);{const b=s=>page.locator(s).boundingBox(),[t,m,p]=[await b('#stageSelect h2'),await b('#stageSelect > .speed-modes'),await b('#stageprogress')];assert(t.x+t.width<=m.x&&m.x+m.width<=p.x&&m.y+m.height<=bar.y,'the top bar does not overlap');}await page.screenshot({path:path.join(root,'test-results/speed-map.png')});
  assert.deepEqual(errors,[]);console.log('Speed modes: 1x / 1.2x real playback, same charts, 30 stages clear in HARD, records apart, clears shared, daily stays normal PASS');
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});

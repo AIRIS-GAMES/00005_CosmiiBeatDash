@@ -26,7 +26,7 @@
 .memory-notice .memory-notice-copy p{margin:0;font-size:13px;line-height:1.6;white-space:pre-line;color:#d8dcf5}
 .memory-notice .world-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 @media(max-width:640px){.memory-notice .memory-notice-body{flex-direction:column;align-items:stretch}.memory-notice .memory-notice-photo{flex-basis:auto}}
-#lesson-toggle{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));z-index:42;display:flex;align-items:center;gap:7px;min-height:40px;padding:4px 6px 4px 13px;border-radius:99px;border:2px solid #a27be0;background:#1d1840f0;color:#fff;font:900 12px/1 'M PLUS 1p',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lesson-toggle{position:absolute;right:calc(14px + var(--sa-r));top:calc(62px + var(--sa-t));z-index:42;display:flex;align-items:center;gap:7px;min-height:40px;padding:4px 6px 4px 13px;border-radius:99px;border:2px solid #a27be0;background:#1d1840f0;color:#fff;font:900 12px/1 'M PLUS 1p',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #lesson-toggle[hidden]{display:none}
 #lesson-toggle b{min-width:42px;padding:8px 7px;border-radius:99px;background:#4b4470;color:#cfc8ee;text-align:center;font:900 13px/1 'Exo 2','M PLUS 1p',sans-serif}
 #lesson-toggle[aria-pressed=true] b{background:#5fffb0;color:#0d3a28}

@@ -59,7 +59,7 @@
   let saved = read();
   const free = () => saved.freeDay !== dayKey();
   const has = item => saved.owned.includes(item.id);
-  const tickets = () => Math.max(0,TICKET_STAGES.filter(n => best(n-1)>=100).length-saved.ticketsUsed);
+  const tickets = () => Math.max(0,TICKET_STAGES.filter(n => best(n-1)>=100).length+(window.cosmiiPromise?.tickets()||0)-saved.ticketsUsed);   // + one for every three promises kept (cosmii-friends.js)
   const name = i => (names[i] || rareNames[SKINS[i]?.id])+'コスミー';
   const wearerOf = i => i < colors.length ? i : 0;   // rare Cosmii are not dressed up
   const source = (item, direction='front') => ROOT+'items/'+item.id+'-'+direction+'.png';

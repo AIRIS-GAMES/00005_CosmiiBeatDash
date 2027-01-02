@@ -1,4 +1,4 @@
-const CACHE = 'rdash-v188-group-ai';
+const CACHE = 'rdash-v198-themes';
 const WORLD_ART = {
   dash: ['jelly.png'],
   rescue: ['pop-background.jpg', 'sunset-background.jpg', 'home-ring.png', 'cloud-floor.png', 'spikeball.png', 'crate.png', 'cake.png', 'star.png'],
@@ -12,7 +12,7 @@ const WORLD_ART = {
 };
 const ASSETS = [
   'cosmii-appsflyer.js',
-  'cosmii-wardrobe-anchors.js', 'cosmii-wardrobe.js', 'cosmii-capsule.js', 'cosmii-capsule.css', 'cosmii-talk.js', 'cosmii-talk.css',
+  'cosmii-wardrobe-anchors.js', 'cosmii-wardrobe.js', 'cosmii-capsule.js', 'cosmii-capsule.css', 'cosmii-friends.js', 'cosmii-room.js', 'cosmii-talk.js', 'cosmii-talk.css', 'cosmii-big.css',
   ...['machine','machine-handle','capsule-n','capsule-r','capsule-sr','capsule-ur','capsule-open-n','capsule-open-r','capsule-open-sr','capsule-open-ur']
     .map(id => 'Asset/world/capsule/' + id + '.png'),
   ...['phones','cap','glasses','star','bow','shades','crown','halo']

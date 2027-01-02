@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new
  fs.mkdirSync(path.join(root,'test-results'),{recursive:true});
  await page.screenshot({path:path.join(root,'test-results/world-home.png')});
  // The picture story is no longer put in front of stage 1: continue goes straight to the stage.
- await page.click('#continue-btn');await page.waitForFunction(()=>state==='ready');assert(await page.locator('#world-dialog').isHidden());
+ await page.click('#continue-btn',{force:true});await page.locator('.wm-card').first().click({force:true});await page.waitForFunction(()=>state==='ready');assert(await page.locator('#world-dialog').isHidden());
  assert(await page.evaluate(()=>beats===RHYTHM_BEATS[STAGES[stageIdx].file].beats),'Runtime must use the tracked beat grid');
  const chart=await page.evaluate(()=>({level,coins:coinDefs,zones:flipZones,orbs:orbDefs,speed:SPEED,constants:[V0,GRAV,HOLD_MAX,TAP_OFFSET]}));
  assert.equal(chart.speed,300);assert.equal(chart.constants[2],.18);assert.equal(chart.constants[3],.25);
@@ -28,7 +28,7 @@ await page.locator('#world-result-album').waitFor({state:'visible',timeout:8000}
  await page.evaluate(()=>backToMenu());await page.evaluate(()=>selectStage(0));await page.waitForFunction(()=>state==='ready');assert.equal(await page.locator('#world-dialog').isHidden(),true);
  assert.deepEqual(await page.evaluate(()=>({level,coins:coinDefs,zones:flipZones,orbs:orbDefs,speed:SPEED,constants:[V0,GRAV,HOLD_MAX,TAP_OFFSET]})),chart);
  await page.evaluate(()=>backToMenu());
- for(const size of [{width:568,height:320},{width:390,height:844}]){await page.setViewportSize(size);await page.waitForTimeout(100);await page.screenshot({path:path.join(root,`test-results/world-home-${size.width}.png`)});await page.click('#world-album-open');await page.waitForFunction(()=>document.querySelector('.world-album-body>img').naturalWidth>0);await page.screenshot({path:path.join(root,`test-results/world-album-${size.width}.png`)});await page.click('#world-close');}
+ for(const size of [{width:568,height:320},{width:390,height:844}]){await page.setViewportSize(size);await page.waitForTimeout(100);await page.screenshot({path:path.join(root,`test-results/world-home-${size.width}.png`)});if(await page.locator('#stageSelect').isVisible())await page.click('#stageback');await page.click('#world-album-open');await page.waitForFunction(()=>document.querySelector('.world-album-body>img').naturalWidth>0);await page.screenshot({path:path.join(root,`test-results/world-album-${size.width}.png`)});await page.click('#world-close');}
  await page.addInitScript(()=>localStorage.setItem('cosmii_tutorial_v1','done'));await page.goto(url+'/www/');await page.waitForFunction(()=>window.cosmiiWorld&&bootDone);await page.evaluate(()=>$('loginov').style.display='none');await page.click('#world-album-open');assert(await page.locator('.world-album-body').innerText().then(t=>t.includes('曲が終わっても')));
  assert.deepEqual(errors,[]);console.log('World: intro/cancel/revisit, unchanged chart, real jump, album persistence, reward idempotence, responsive UI and built assets PASS');
  }finally{await browser.close();server.close();}

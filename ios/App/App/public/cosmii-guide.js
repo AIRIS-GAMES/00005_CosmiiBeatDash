@@ -37,7 +37,7 @@
   // ---------- the coach card ----------
   const card = document.createElement('section'); card.id = 'play-guide'; card.hidden = true; card.setAttribute('aria-live', 'polite');
   card.innerHTML = '<div class="pg-card"><span class="pg-hand" aria-hidden="true"></span><div class="pg-copy"><strong></strong><p></p><span class="pg-dots" aria-hidden="true"></span></div></div>';
-  $('app').append(card);
+  $('playui').append(card);
   const word = card.querySelector('strong'), line = card.querySelector('p'), dotsEl = card.querySelector('.pg-dots');
   function show(kind, w, text, hand, dots) {
     if (muted) { hide(); return; }
@@ -57,7 +57,7 @@
   const lessonOn = () => { const v = get2(LESSON_KEY); return v === null ? best(stageIdx) < 100 : v === '1'; };
   function get2(k) { try { return localStorage.getItem(k); } catch { return null; } }
   const toggle = document.createElement('button'); toggle.id = 'lesson-toggle'; toggle.type = 'button'; toggle.hidden = true;
-  toggle.innerHTML = '<span>チュートリアル</span><b></b>'; $('app').append(toggle);
+  toggle.innerHTML = '<span>チュートリアル</span><b></b>'; $('playui').append(toggle);
   toggle.onclick = () => { const on = !lessonOn(); try { localStorage.setItem(LESSON_KEY, on ? '1' : '0'); } catch {} toggle.blur(); if (!on) release(); paintToggle(); window.beatPSF?.event('lesson_guide', on ? 'on' : 'off'); };
   function paintToggle() {
     const here = ['ready', 'play', 'paused'].includes(state) && !!lessonOf(stageIdx) && !window.cosmiiTutorial?.active; if (toggle.hidden === here) toggle.hidden = !here;
@@ -96,7 +96,7 @@
   let hold = null, stopped = new Set(), again = false;
   const stopText = { tap: 'タップ！', hold: '長く おして！', orb: 'もう一回 タップ！' };
   const veil = document.createElement('div'); veil.id = 'lesson-stop'; veil.hidden = true; veil.setAttribute('aria-live', 'assertive');
-  veil.innerHTML = '<b></b><i aria-hidden="true"></i>'; $('app').append(veil);
+  veil.innerHTML = '<b></b><i aria-hidden="true"></i>'; $('playui').append(veil);
   function wantsStop(ob) {
     if (again || stopped.has(ob)) return true;
     if (stageIdx < 4) return level.indexOf(ob) < STOPS[stageIdx];

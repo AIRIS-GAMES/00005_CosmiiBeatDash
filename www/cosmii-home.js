@@ -21,7 +21,7 @@
     if(!profiles.querySelector('img')){
       const img=document.createElement('img');img.className='home-profile-icon';img.src=asset+'cast-neon/red.png';img.alt='';profiles.prepend(img);
     }
-    icon($('stageSelectBtn'),4);icon($('dailybtn'),5);
+    icon($('dailybtn'),5);
     document.querySelectorAll('#grid .tile').forEach((tile,i)=>{
       const theme=cosmiiWorld.themeFor(i);
       tile.title=`STAGE ${i+1} · ${theme.name}`;

@@ -1,7 +1,7 @@
 /* Insets are mapped into the game's landscape coordinates when the phone is rotated by CSS. */
-:root{--dialog-safe-left:env(safe-area-inset-left,0px);--dialog-safe-right:env(safe-area-inset-right,0px);--dialog-safe-top:env(safe-area-inset-top,0px);--dialog-safe-bottom:env(safe-area-inset-bottom,0px);}
+:root{--dialog-safe-left:var(--sa-l);--dialog-safe-right:var(--sa-r);--dialog-safe-top:var(--sa-t);--dialog-safe-bottom:var(--sa-b);}
 @media (orientation:portrait){
- :root{--dialog-safe-left:env(safe-area-inset-top,0px);--dialog-safe-right:env(safe-area-inset-bottom,0px);--dialog-safe-top:env(safe-area-inset-right,0px);--dialog-safe-bottom:env(safe-area-inset-left,0px);}
+ :root{--dialog-safe-left:var(--sa-t);--dialog-safe-right:var(--sa-b);--dialog-safe-top:var(--sa-r);--dialog-safe-bottom:var(--sa-l);}
 }
 @container (max-height:500px){
  #ui-panel,#world-dialog:not(.opening-mode),#pause-panel,#result-details,#loginov{
@@ -25,7 +25,7 @@
 /* Clear screen: fit on a landscape phone (notch and home bar included); the
    album button sits in the button row, the mission note moves to the corner. */
 #clearov{box-sizing:border-box;justify-content:safe center;overflow-y:auto;
-  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+  padding:max(10px,var(--sa-t)) max(16px,var(--sa-r)) max(10px,var(--sa-b)) max(16px,var(--sa-l));}
 #clearov .btnrow{flex-wrap:wrap;justify-content:center;}
 #clearov #world-result-album{min-height:0;}
 @media(max-height:440px){
@@ -37,5 +37,5 @@
   #clearov .result-bottom{margin-top:2px;}
   #clearov .btnrow button{padding:9px 18px;font-size:14px;}
 }
-#app:has(#clearov[style*="flex"]) #mission-popup{top:max(8px,env(safe-area-inset-top));width:min(220px,28%);}
-#mission-popup.low{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));}
+#app:has(#clearov[style*="flex"]) #mission-popup{top:max(8px,var(--sa-t));width:min(220px,28%);}
+#mission-popup.low{top:auto;bottom:calc(84px + var(--sa-b));}

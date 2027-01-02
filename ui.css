@@ -47,10 +47,9 @@ button:focus-visible { outline:3px solid #a5eeff; outline-offset:3px; }
 .tile { width:58px; height:48px; border-radius:10px; font-size:18px; box-shadow:none; }
 #stageback { width:44px; height:44px; }
 /* In portrait the rotated playfield's right edge is the screen bottom. */
-:root { --play-controls-right:calc(16px + env(safe-area-inset-right, 0px)); --play-controls-top:env(safe-area-inset-top, 0px); }
-@media (orientation:portrait) { :root { --play-controls-right:calc(16px + env(safe-area-inset-bottom, 0px)); --play-controls-top:env(safe-area-inset-left, 0px); } }
+:root { --play-controls-right:calc(16px + var(--sa-r)); --play-controls-top:var(--sa-t); }
 #backbtn { left:auto; right:var(--play-controls-right); top:calc(8px + var(--play-controls-top)); width:44px; height:44px; background:#101b32e8; font-size:26px; }
-#revivebtn { bottom:calc(62px + env(safe-area-inset-bottom)); }
+#revivebtn { bottom:calc(62px + var(--sa-b)); }
 #cosmii-power { position:absolute; top:auto; bottom:14px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; background:#141d2cef; color:#fff4a1; font:bold 11px var(--pop-font); pointer-events:none; }
 #cosmii-power progress { width:95px; }
 #cosmii-power.ending b { color:#fff; font-size:17px; }

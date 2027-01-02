@@ -11,8 +11,8 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  await page.route(/^https:/,async r=>{const u=new URL(r.request().url());if(!u.hostname.endsWith('.supabase.co'))return r.abort();
   const body=JSON.parse(r.request().postData()||'{}');asked.push([u.pathname,body,r.request().headers()]);const auth=u.pathname.startsWith('/auth/');
   await r.fulfill({status:auth?200:http,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:u.pathname.includes('/rpc/')?'':JSON.stringify(auth?{access_token:'tok',refresh_token:'ref',expires_in:3600}:answer)});});
- await page.addInitScript(()=>localStorage.setItem('cosmii_dash_story_v1',JSON.stringify({intro:true,opening:true})));
- const open=async()=>{await page.goto('http://127.0.0.1:'+server.address().port+'/?analytics=off');await page.waitForFunction(()=>bootDone&&window.cosmiiTalk&&getComputedStyle($('splash')).display==='none');await page.evaluate(()=>$('loginov').style.display='none');await page.click('.talk-open');await page.locator('.tg-seat button').first().click();};
+ await page.addInitScript(()=>{localStorage.getItem('cosmii_name_v1')||localStorage.setItem('cosmii_name_v1','{"asks":2}');localStorage.setItem('cosmii_dash_story_v1',JSON.stringify({intro:true,opening:true}));});
+ const open=async()=>{await page.goto('http://127.0.0.1:'+server.address().port+'/?analytics=off');await page.waitForFunction(()=>bootDone&&window.cosmiiTalk&&getComputedStyle($('splash')).display==='none');await page.evaluate(()=>{cosmiiRoom.auto=false;cosmiiRoom._state().pend=[];cosmiiRoom._state().last=Date.now();cosmiiTalk.refresh();});await page.evaluate(()=>$('loginov').style.display='none');await page.click('.talk-open');await page.evaluate(()=>{cosmiiTalk.open(0);});};
  const type=async t=>{await page.fill('.talk-form input',t);await page.press('.talk-form input','Enter');},last=()=>page.locator('.talk-log p').last().innerText(),settled=()=>page.waitForFunction(()=>!document.querySelector('.talk-log .wait'));
  await open();assert.equal(await page.locator('.talk-log .them').count(),1,'the Cosmii speaks first');assert.equal(asked.length,0,'opening the chat sends nothing');
  const tabs=page.locator('.talk-tabs button');assert.equal(await tabs.count(),5);
@@ -22,7 +22,7 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  await page.click('.talk-consent button[type=button]');assert.equal(asked.length,0);
  await type('おはよう');const y=new Date().getFullYear();await page.fill('.talk-consent input',String(y-13));await page.click('.talk-consent .main');
  assert.equal(asked.length,0,'too young: never sent');assert(await page.locator('.talk-form').isHidden());await page.click('.talk-chips button');assert.equal(asked.length,0,'written lines still work');
- await page.evaluate(()=>localStorage.removeItem('cosmii_talk_access_v1'));await open();await type('おはよう');await page.fill('.talk-consent input',String(y-14));await page.click('.talk-consent .main');await page.waitForFunction(()=>document.querySelectorAll('.talk-log .them').length===2&&!document.querySelector('.talk-log .wait'));
+ await page.evaluate(()=>localStorage.removeItem('cosmii_talk_access_v3'));await open();await type('おはよう');await page.fill('.talk-consent input',String(y-14));await page.click('.talk-consent .main');await page.waitForFunction(()=>document.querySelectorAll('.talk-log .them').length===2&&!document.querySelector('.talk-log .wait'));
  assert.equal(await last(),answer.reply);assert.deepEqual(asked.map(a=>a[0]),['/auth/v1/signup','/functions/v1/cosmii-talk']);assert.equal(asked[1][2].authorization,'Bearer tok');
  assert.deepEqual([asked[1][1].color,asked[1][1].text,asked[1][1].history,asked[1][1].level],['red','おはよう',[],2]);
  for(const t of ['もう消えたい','でんわは 090-1234-5678','https://example.com みて']){const n=asked.length;await type(t);assert.equal(asked.length,n,'never sent: '+t);}assert((await last()).includes('ひみつ'));

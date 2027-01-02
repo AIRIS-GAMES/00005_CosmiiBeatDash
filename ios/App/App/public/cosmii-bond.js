@@ -47,7 +47,7 @@
   // ---------- store ----------
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   function read() {
-    const defaults = { xp: [0, 0, 0, 0, 0], petDay: '', pets: [0, 0, 0, 0, 0], lastPlay: '', lastChar: 0, cardDay: '', cards: 0 };
+    const defaults = { xp: [0, 0, 0, 0, 0], petDay: '', pets: [0, 0, 0, 0, 0], lastPlay: '', lastChar: 0, cardDay: '', cards: 0, talkDay: '', talks: [] };
     try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
     catch { return defaults; }
   }
@@ -154,10 +154,13 @@
     b.setAttribute('aria-label', `きずな Lv${p.lv}${p.lv >= 5 ? '・なかよし' : ''}`);
   }
   window.gameUI?.onRefresh(refreshBadge); refreshBadge();
-  let wasHome = false;
+  let wasHome = false, welcomed = false;
   setInterval(() => {
     const home = state === 'menu' && getComputedStyle($('menu')).display !== 'none' && $('world-dialog')?.hidden !== false && getComputedStyle($('splash')).display === 'none';
-    if (home && !wasHome && can(skinIdx, 4) && !document.querySelector('.bond-postcard')) setTimeout(() => { if (state === 'menu') { pose(); homeSay(C[skinIdx].hello, true); } }, 900);
+    // once a visit: welcome back, by name when they know it (cosmii-friends.js)
+    const clear = home && getComputedStyle($('loginov')).display === 'none' && $('ui-panel')?.hidden !== false && $('stageSelect').style.display !== 'flex' && !window.cosmiiTutorial?.active;
+    if (clear && !welcomed && window.cosmiiName) { welcomed = true; setTimeout(() => { if (state === 'menu' && $('ui-panel')?.hidden !== false && $('stageSelect').style.display !== 'flex') { pose(); homeSay(window.cosmiiName.welcome(skinIdx), true); } }, 500); }
+    else if (home && !wasHome && can(skinIdx, 4) && !document.querySelector('.bond-postcard')) setTimeout(() => { if (state === 'menu') { pose(); homeSay(C[skinIdx].hello, true); } }, 900);
     wasHome = home;
   }, 400);
 
@@ -239,5 +242,15 @@
     setTimeout(() => clearInterval(wait), 130000);
   }
 
-  window.cosmiiBond = { lines: i => C[i].tap, level, progress, gain, profileHtml, onClear, can, postcard, storageKey: KEY, reload() { S = read(); refreshBadge(); }, _state: () => S };
+  // A talk brings them closer too: a little each, up to three times a day.
+  function talked(list) {
+    if (S.talkDay !== today()) { S.talkDay = today(); S.talks = []; }
+    for (const i of list) {
+      if ((S.talks[i] || 0) >= 3) continue;
+      S.talks[i] = (S.talks[i] || 0) + 1; const g = gain(i, 1, 'talk'); if (g.up) levelToast(i, g.after);
+    }
+    refreshBadge();
+  }
+
+  window.cosmiiBond = { talked, lines: i => C[i].tap, level, progress, gain, profileHtml, onClear, can, postcard, storageKey: KEY, reload() { S = read(); refreshBadge(); }, _state: () => S };
 })();

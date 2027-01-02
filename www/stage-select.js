@@ -61,24 +61,29 @@
   function jumpBar(grid, cards) {
     let bar = document.getElementById('stagejump');
     if (!bar) { bar = document.createElement('div'); bar.id = 'stagejump'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'ステージへ移動'); grid.before(bar); }
-    const centre = card => { const g = grid.getBoundingClientRect(), r = card.getBoundingClientRect(); return grid.scrollLeft + r.left - g.left; };
     bar.innerHTML = '';
-    const speed = bar.speed ||= window.gameUI?.speedBar('on-map', () => render(grid));
+    // NORMAL / HARD: big, in the middle of the top bar.
+    if (!document.querySelector('#stageSelect > .speed-modes')) { const speed = window.gameUI?.speedBar('on-map', () => window.stageSelectView.render(grid)); if (speed) $('stageSelect').append(speed); }
     const tens = [];
     for (let a = 0; a < cards.length; a += 10) {
       const end = Math.min(a + 10, cards.length), b = document.createElement('button');
       b.type = 'button'; b.textContent = `${a + 1}–${end}`;
       if (cards[a].classList.contains('lock')) b.classList.add('lock');
-      b.onclick = () => grid.scrollTo({ left: Math.max(0, centre(cards[a]) - 24), behavior: window.reducedEffects ? 'auto' : 'smooth' });
+      b.onclick = () => grid.scrollTo({ ...(tall() ? { top: Math.max(0, place(cards[a]).y - 34) } : { left: Math.max(0, place(cards[a]).x - 24) }), behavior: window.reducedEffects ? 'auto' : 'smooth' });
       bar.append(b); tens.push(b);
     }
-    if (speed) bar.append(speed);
-    const mark = () => { const x = grid.getBoundingClientRect().left + grid.clientWidth / 2; let k = 0; tens.forEach((_, n) => { if (cards[n * 10].getBoundingClientRect().left <= x) k = n; }); tens.forEach((b, n) => b.classList.toggle('on', n === k)); };
+    // (rect sizes are on-screen ones: the map may be scaled up, or turned on an upright phone)
+    const mark = () => { const t = tall(), at = (t ? grid.scrollTop + grid.clientHeight / 2 : grid.scrollLeft + grid.clientWidth / 2); let k = 0; tens.forEach((_, n) => { if (place(cards[n * 10])[t ? 'y' : 'x'] <= at) k = n; }); tens.forEach((b, n) => b.classList.toggle('on', n === k)); };
     grid.onscroll = mark; requestAnimationFrame(mark);
   }
 
+  // iPad and PC: rows of five, scrolled down; phones: one long row.
+  const place = card => { const grid = $('grid'); let x = 0, y = 0, e = card; while (e && e !== grid) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } if (e !== grid) { x -= grid.offsetLeft; y -= grid.offsetTop; } return { x, y }; };
+  const tall = () => document.documentElement.classList.contains('tall');
+  let drawn = null;
+  addEventListener('resize', () => { if ($('stageSelect').style.display === 'flex' && drawn !== tall()) window.stageSelectView.render($('grid')); });
   function render(grid) {
-    const keep = grid.childElementCount && $('stageSelect').style.display === 'flex' ? grid.scrollLeft : null;   // a speed change stays where you are
+    const keep = grid.childElementCount && $('stageSelect').style.display === 'flex' ? [grid.scrollLeft, grid.scrollTop] : null; drawn = tall();   // a speed change stays where you are
     grid.innerHTML = ''; grid.className = 'world-map';
     let coins = document.getElementById('stagecoins');
     if (!coins) { coins = document.createElement('div'); coins.id = 'stagecoins'; document.getElementById('stageprogress')?.after(coins); }
@@ -88,7 +93,7 @@
     const cards = [];
     for (let i = 0; i < NSTAGE; i++) {
       const w = worldOf(i), open = unlocked(i), done = best(i) >= 100, mode = speedMode, score = hiScore(i, mode);
-      if (w !== groupWorld || i === NSTAGE - 1 || i % 10 === 0) {
+      if (w !== groupWorld || i === NSTAGE - 1 || i % (tall() ? 5 : 10) === 0) {
         groupWorld = w;
         group = document.createElement('section'); group.className = 'wm-group'; group.style.setProperty('--wc', ACCENT[w] || '#5fe8ff');
         const h = document.createElement('h3');
@@ -122,8 +127,9 @@
     }
     jumpBar(grid, cards);
     // Bring the next stage into view when the screen opens.
-    if (keep !== null) grid.scrollLeft = keep;
-    else if (nextCard) requestAnimationFrame(() => { const r = nextCard.offsetLeft - grid.clientWidth / 2 + nextCard.clientWidth / 2; grid.scrollLeft = Math.max(0, r); });
+    for (const s of grid.children) s.style.setProperty('--n', s.querySelectorAll('.wm-card').length);
+    if (keep !== null) [grid.scrollLeft, grid.scrollTop] = keep;
+    else if (nextCard) requestAnimationFrame(() => { const r = nextCard.offsetLeft - grid.clientWidth / 2 + nextCard.clientWidth / 2; if (tall()) grid.scrollTop = next < 10 ? 0 : Math.max(0, place(nextCard).y - grid.clientHeight / 2 + nextCard.clientHeight / 2); else grid.scrollLeft = Math.max(0, r); });
   }
   // ---------- Listening (♪) ----------
   let playing = null;   // { i, el }
@@ -147,5 +153,6 @@
     previewTrack(track, start, () => { if (playing && playing.el === el) { playing = null; el.classList.remove('on'); el.textContent = '♪'; } });
     toast(`♪ ${cfg.title || 'ステージ' + (i + 1)}`);
   }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('stageSelect').style.display === 'flex' && $('ui-panel')?.hidden !== false) closeStageSelect(); });
   window.stageSelectView = { render, stopListening };
 })();

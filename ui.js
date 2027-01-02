@@ -27,13 +27,15 @@
   const continueButton=document.createElement('button');continueButton.id='continue-btn';
   stage.insertBefore(continueButton,stage.firstChild);
   const nav=document.createElement('div');nav.className='home-nav';
-  nav.append($('stageSelectBtn'),$('dailybtn'));stage.appendChild(nav);
+  nav.append($('dailybtn'));stage.appendChild(nav);
+  // Today's missions on the home screen itself (shown where there is room: cosmii-big.css).
+  const todayBox=document.createElement('button');todayBox.type='button';todayBox.className='home-today';todayBox.setAttribute('aria-label','今日のミッションを見る');stage.append(todayBox);todayBox.onclick=()=>openPanel('missions','今日のミッション',todayBox);
   const footer=document.createElement('footer');footer.id='home-footer';
   footer.innerHTML='<span>タップでジャンプ、長押しで高さを調整</span><button id="missions-open">ミッション</button><button id="more-open">その他</button>';
   menu.appendChild(footer);
   const avatar=document.createElement('button');avatar.id='avatar-btn';avatar.setAttribute('aria-label','キャラクターを選ぶ');
   $('charcol').prepend(avatar);avatar.appendChild($('charimg'));
-  const avatarLabel=document.createElement('span');avatarLabel.className='avatar-swap';avatarLabel.setAttribute('aria-hidden','true');avatarLabel.textContent='⇄';avatar.appendChild(avatarLabel);
+  const avatarLabel=document.createElement('span');avatarLabel.className='avatar-swap';avatarLabel.setAttribute('aria-hidden','true');avatarLabel.innerHTML='<i>⇄</i>キャラ';avatar.appendChild(avatarLabel);
   const panel=document.createElement('section');panel.id='ui-panel';panel.className='overlay';panel.hidden=true;
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','panel-title');
   panel.innerHTML='<div class="panel-shell"><header><span class="panel-icon" aria-hidden="true"></span><h2 id="panel-title"></h2><span id="panel-chip" hidden></span><button id="panel-close" aria-label="閉じる"><span class="panel-close-label">閉じる</span></button></header><div id="panel-content"></div></div>';
@@ -165,14 +167,14 @@
   }
   function baseRefresh(){
     help.textContent='画面タップ／スペースキーでジャンプ。長押しで高く跳べます。光るタイミングに合わせて跳び、空中のオーブはタップで追加ジャンプ。FLIP区間では天井を走ります。Ⅱボタン／Escで一時停止。';
-    let last=Number(localStorage.getItem('rdash_last_stage'));
-    if(!Number.isInteger(last)||last<0||last>=NSTAGE||!unlocked(last))last=0;
-    if(best(last)>=100&&last+1<NSTAGE&&unlocked(last+1))last++;
-    continueButton.innerHTML='<small>CONTINUE · STAGE '+(last+1)+'</small><b>'+(best(last)||clearedCount()?'つづきから':'はじめる')+'</b><span>▶</span>';
-    continueButton.onclick=()=>{window.fromStageSelect=false;selectStage(last);};
+    // The big button opens the stage map (the speed is chosen there); NEXT is the card that glows on it.
+    let next=0;while(next<NSTAGE&&!(unlocked(next)&&best(next)<100))next++;
+    continueButton.innerHTML='<small>'+(next<NSTAGE?'NEXT · STAGE '+(next+1):'ALL CLEAR')+'</small><b>'+(best(0)||clearedCount()?'つづきから':'はじめる')+'</b><span>▶</span>';
+    continueButton.onclick=openStageSelect;
     $('skineffect').textContent=currentSkin().desc;
     $('cleared').textContent=clearedCount()+' / '+NSTAGE+' ステージクリア';
     stars.innerHTML='<span aria-hidden="true">★</span> '+clearedCount()+'/'+NSTAGE;stars.setAttribute('aria-label',clearedCount()+' / '+NSTAGE+' ステージクリア');
+    todayBox.innerHTML='<h4>今日のミッション</h4>'+missions.map(m=>{const p=missionProg[m.id]||{v:0,c:false};return '<span class="'+(p.c?'done':'')+'"><i class="mission-emblem mi-'+m.icon+'">'+MISSION_ICONS[m.icon]+'</i>'+m.label.replace(/[{}]/g,'')+'<small>'+(p.c?'CLEAR!':Math.min(Math.floor(p.v),m.target).toLocaleString()+' / '+m.target.toLocaleString())+'</small></span>';}).join('');
     const tries=dailyTriesLeft();
     $('dailybtn').innerHTML='デイリー<span class="daily-pips" role="img" aria-label="残り '+tries+' / 3">'+[0,1,2].map(i=>'<i class="'+(i<tries?'on':'')+'"></i>').join('')+'</span>';
     for(const [i,b] of [...$('skins').children].entries()){
@@ -200,28 +202,30 @@
   // and a blinking TAP TO START, drawn as HTML over the canvas. The skin's perk sits above Cosmii and
   // the controls are two small chips in the corner. Shown/filled only when something changes.
   const readyCard=document.createElement('div');readyCard.id='ready-card';readyCard.hidden=true;
-  readyCard.innerHTML='<div class="ready-stage"><b id="ready-num"></b><span id="ready-world"></span></div><div id="ready-name"></div><div id="ready-hint" hidden><i>HINT</i><span></span></div><div class="ready-tap" aria-hidden="true">TAP TO START<small>タップでスタート</small></div>';
+  readyCard.innerHTML='<div class="ready-stage"><b id="ready-num"></b><span id="ready-world"></span><em id="ready-speed" hidden>HARD</em></div><div id="ready-name"></div><div id="ready-hint" hidden><i>HINT</i><span></span></div><div class="ready-tap" aria-hidden="true">TAP TO START<small>タップでスタート</small></div>';
   const readyPerk=document.createElement('span');readyPerk.id='ready-perk';readyPerk.hidden=true;
   const readyCtrl=document.createElement('div');readyCtrl.id='ready-ctrl';readyCtrl.hidden=true;readyCtrl.setAttribute('aria-hidden','true');
-  readyCtrl.innerHTML='<span><i></i>タップ＝ジャンプ</span><span><i class="hold"></i>長押し＝高く</span>';
-  app.append(readyCard,readyPerk,readyCtrl);
-  // NORMAL / HARD: the same switch on the start screen and on the stage map.
+  readyCtrl.innerHTML=matchMedia('(hover:hover) and (pointer:fine)').matches&&!navigator.maxTouchPoints?'<span><i></i>クリック・スペース＝ジャンプ</span><span><i class="hold"></i>長押し＝高く</span>':'<span><i></i>タップ＝ジャンプ</span><span><i class="hold"></i>長押し＝高く</span>';
+  // After a talk, one of the five cheers before the next run (cosmii-talk.js).
+  const readyCheer=document.createElement('div');readyCheer.id='ready-cheer';readyCheer.hidden=true;
+  $('playui').append(readyCard,readyPerk,readyCtrl,readyCheer);
+  // NORMAL / HARD: chosen on the stage map; the start screen only says HARD.
   const speedBars=[];
   function speedBar(cls,onPick){
     const bar=document.createElement('div');bar.className='speed-modes '+cls;bar.setAttribute('role','group');bar.setAttribute('aria-label','スピード');
-    for(const m of Object.keys(SPEED_MODES)){const b=document.createElement('button');b.type='button';b.dataset.mode=m;b.textContent=m.toUpperCase();b.setAttribute('aria-label',{normal:'ノーマル',hard:'ハード、はやい'}[m]);b.onclick=()=>{setSpeedMode(m);syncSpeed();onPick?.();};bar.append(b);}
+    for(const m of Object.keys(SPEED_MODES)){const b=document.createElement('button');b.type='button';b.dataset.mode=m;b.innerHTML=m.toUpperCase()+'<small>'+{normal:'ふつう',hard:'はやい'}[m]+'</small>';b.setAttribute('aria-label',{normal:'ノーマル',hard:'ハード、はやい'}[m]);b.onclick=()=>{setSpeedMode(m);syncSpeed();onPick?.();};bar.append(b);}
     speedBars.push(bar);syncSpeed();return bar;
   }
   function syncSpeed(){for(const bar of speedBars)for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.mode===speedMode));}
-  const readySpeed=speedBar('on-ready');readySpeed.hidden=true;app.append(readySpeed);
   let readyKey='';
   function syncReady(){
     const show=state==='ready'&&!window.cosmiiTutorial?.active;
-    const key=show?[stageIdx,skinIdx,Math.round(W),Math.round(player.x),Math.round(player.y)].join('|'):'';
+    const key=show?[stageIdx,skinIdx,speedMode,Math.round(W),Math.round(player.x),Math.round(player.y)].join('|'):'';
     if(key===readyKey)return;readyKey=key;
     for(const el of [readyCard,readyPerk,readyCtrl])el.hidden=!show;
-    readySpeed.hidden=!show||dailyMode();syncSpeed();
+    if(!show)readyCheer.hidden=true;
     if(!show)return;
+    $('ready-speed').hidden=dailyMode()||speedMode!=='hard';
     const s=STAGES[stageIdx];
     $('ready-num').textContent=String(s.name||'').toUpperCase();
     $('ready-world').textContent=s.world?String(s.world).toUpperCase():'';$('ready-world').hidden=!s.world;
@@ -229,6 +233,7 @@
     $('ready-hint').hidden=!s.hint;$('ready-hint').querySelector('span').textContent=s.hint||'';
     readyCard.setAttribute('aria-label',`${s.name}${s.title?'「'+s.title+'」':''}。${s.hint?s.hint+'。':''}タップしてスタート`);
     readyPerk.textContent=currentSkin().desc;
+    const cheer=window.cosmiiTalk?.takeCheer(stageIdx);readyCheer.hidden=!cheer;if(cheer)readyCheer.innerHTML='<img src="'+cheer.img+'" alt=""><span>'+cheer.text+'</span>';
     readyPerk.style.left=((player.x+B/2)/W*100)+'%';readyPerk.style.top=((player.y-6)/DH*100)+'%';
   }
   (function watchReady(){syncReady();requestAnimationFrame(watchReady);})();
@@ -285,5 +290,5 @@
     if(now<milestoneUntil&&state==='play'){g.textAlign='center';g.font='italic 800 19px "Exo 2", "M PLUS 1p", sans-serif';const cy=lastGdir===-1?GROUND-40:76;/* on the ceiling: keep the ceiling clear */g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#2a1650';g.strokeText(milestone+' COMBO',W/2,cy);g.fillStyle='#ffe58a';g.fillText(milestone+' COMBO',W/2,cy);}
     g.textAlign='left';
   }
-  window.gameUI={speedBar,refresh,onRefresh(fn){refreshHooks.push(fn);},drawHUD,notifyMission,openPanel,addSection(key,section){section.classList.add('panel-section');section.hidden=true;sections[key]=section;$('panel-content').append(section);}};refresh();
+  window.gameUI={speedBar,refresh,onRefresh(fn){refreshHooks.push(fn);},drawHUD,notifyMission,openPanel,closePanel,addSection(key,section){section.classList.add('panel-section');section.hidden=true;sections[key]=section;$('panel-content').append(section);}};refresh();
 })();
